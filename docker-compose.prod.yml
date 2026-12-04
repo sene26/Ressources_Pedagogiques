@@ -1,0 +1,68 @@
+# Production (pilote) : à combiner avec docker-compose.yml
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# MariaDB, Redis, le stockage et OpenSearch ne publient AUCUN port (PM §16) :
+# seul Nginx est exposé (80/443).
+services:
+  mariadb:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  stockage:
+    ports: !reset []
+  opensearch:
+    ports: !reset []
+    environment:
+      DISABLE_SECURITY_PLUGIN: "false"
+      OPENSEARCH_INITIAL_ADMIN_PASSWORD: ${OPENSEARCH_ADMIN_PASSWORD:?}
+  mailpit:
+    profiles: ["dev"]
+  frontend:
+    profiles: ["dev"]
+
+  migrations:
+    build:
+      context: ./backend
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      MARIADB_APP_USER: ${MARIADB_MIGRATOR_USER}
+      MARIADB_APP_PASSWORD: ${MARIADB_MIGRATOR_PASSWORD}
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        REQUIREMENTS: requirements/base.in
+    volumes: !reset []
+    ports: !reset []
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      MARIADB_APP_USER: ${MARIADB_APP_USER}
+      MARIADB_APP_PASSWORD: ${MARIADB_APP_PASSWORD}
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "4"]
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+
+  worker:
+    volumes: !reset []
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+  beat:
+    volumes: !reset []
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ${TLS_CERT_DIR:?répertoire des certificats TLS}:/etc/nginx/tls:ro
+    depends_on: [backend]

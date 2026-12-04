@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Back-end (tests sur MariaDB 11.8)
+    runs-on: ubuntu-24.04
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-fictif
+          MARIADB_DATABASE: plateforme_pedagogique
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      DJANGO_SECRET_KEY: ci-secret-fictif-non-utilise-en-production
+      JWT_SIGNING_KEY: ci-jwt-fictif-non-utilise-en-production
+      MARIADB_HOST: 127.0.0.1
+      MARIADB_PORT: "3306"
+      MARIADB_DATABASE: plateforme_pedagogique
+      MARIADB_APP_USER: root
+      MARIADB_APP_PASSWORD: ci-root-fictif
+      MARIADB_MIGRATOR_USER: root
+      MARIADB_MIGRATOR_PASSWORD: ci-root-fictif
+      MARIADB_BACKUP_USER: root
+      MARIADB_BACKUP_PASSWORD: ci-root-fictif
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bibliothèques système (mysqlclient, client MariaDB)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libmariadb-dev mariadb-client
+      - name: Dépendances
+        run: pip install -r requirements/dev.in
+      - name: Tests purs (sans base)
+        run: pytest tests_purs -q
+      - name: Migrations à jour avec les modèles
+        run: python manage.py makemigrations --check --dry-run
+      - name: Migrations appliquées sur MariaDB
+        run: python manage.py migrate --noinput
+      - name: Tests d'intégration sur MariaDB + couverture (seuil 70 %)
+        run: pytest tests --cov=apps --cov-report=term-missing --cov-report=xml
+      - name: Contrôle d'intégrité du journal d'audit
+        run: python manage.py verifier_journal_audit
+      - name: Données fictives puis test sauvegarde / restauration
+        env:
+          AUTORISER_DONNEES_DEMO: "1"
+          DEMO_MOT_DE_PASSE: ci-mot-de-passe-fictif
+          DJANGO_SETTINGS_MODULE: config.settings.dev
+        run: |
+          python manage.py creer_donnees_demo
+          bash ../database/scripts/verifier_restauration.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: couverture-backend
+          path: backend/coverage.xml
+
+  qualite:
+    name: Qualité du code back-end
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "ruff>=0.8" "import-linter>=2.1"
+      - name: Ruff
+        run: ruff check .
+      - name: Dépendances entre modules
+        run: lint-imports
+
+  frontend:
+    name: Front-end
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  documentation:
+    name: Modèle de données
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/verifier_modele_sql.py documentation/database/mpd
