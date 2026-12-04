@@ -1,5 +1,6 @@
 """Outbox transactionnelle (architecture §6.2) et tâches liées à un établissement."""
 import pytest
+from celery import shared_task
 from django.db import transaction
 
 from apps.core import outbox, tenant
@@ -53,15 +54,14 @@ def test_traitement_et_reessai(etab_a, consommateurs):
     assert evt.traite_le is not None and recus == [param.pk]
 
 
+@shared_task(base=TacheEtablissement, name="tests.tache_etablissement")
+def tache_etablissement(**kwargs):
+    return tenant.exiger_etablissement()
+
+
 def test_tache_sans_etablissement_refusee():
-    class Tache(TacheEtablissement):
-        name = "test.tache"
-
-        def run(self, **kwargs):
-            return tenant.exiger_etablissement()
-
-    tache = Tache()
     with pytest.raises(tenant.ContexteEtablissementAbsent):
-        tache()
-    assert tache(etablissement_id=42) == 42
+        tache_etablissement()
+    assert tache_etablissement(etablissement_id=42) == 42
+    assert tache_etablissement.apply(kwargs={"etablissement_id": 7}).get() == 7
     assert tenant.etablissement_courant() is None
