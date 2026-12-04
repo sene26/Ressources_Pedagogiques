@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquettes — Plateforme de documents pédagogiques (phase de conception)</title>
+<style>
+  :root{
+    --bleu-900:#0b2a55; --bleu-700:#123f80; --bleu-600:#1a56b0; --bleu-100:#e6eefb; --bleu-50:#f3f7fd;
+    --gris-900:#1d2430; --gris-700:#46505f; --gris-500:#7a8494; --gris-300:#d4d9e1; --gris-100:#f1f3f6; --blanc:#fff;
+    --vert:#1f7a4d; --vert-bg:#e3f4ea; --orange:#a65c00; --orange-bg:#fdf0dc; --rouge:#b3261e; --rouge-bg:#fbe6e4;
+    --violet:#5b3fa8; --violet-bg:#eee9fb;
+    --fond:var(--gris-100); --surface:var(--blanc); --texte:var(--gris-900); --texte-2:var(--gris-700); --bord:var(--gris-300);
+    --rayon:10px; --ombre:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+    font-family: "Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  }
+  [data-theme="sombre"]{
+    --fond:#0f1520; --surface:#18202d; --texte:#e8ecf3; --texte-2:#a9b3c3; --bord:#2b3647;
+    --bleu-100:#1d2c47; --bleu-50:#172235; --gris-100:#1f2837;
+    --vert-bg:#163325; --orange-bg:#3a2a12; --rouge-bg:#3b1b19; --violet-bg:#2a2245;
+  }
+  *{box-sizing:border-box} body{margin:0;background:var(--fond);color:var(--texte);font-size:14px;line-height:1.45}
+  a{color:var(--bleu-600)}
+  .bandeau{background:var(--bleu-900);color:#fff;padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .bandeau strong{font-size:15px} .bandeau .note{opacity:.8;font-size:12px}
+  .onglets{display:flex;gap:4px;flex-wrap:wrap;padding:8px 20px;background:var(--surface);border-bottom:1px solid var(--bord)}
+  .onglets button{border:1px solid var(--bord);background:var(--surface);color:var(--texte);padding:6px 12px;border-radius:999px;cursor:pointer;font-size:13px}
+  .onglets button[aria-selected="true"]{background:var(--bleu-600);border-color:var(--bleu-600);color:#fff}
+  .ecran{display:none} .ecran.actif{display:block}
+  /* Coque applicative */
+  .app{display:grid;grid-template-columns:232px 1fr;min-height:760px}
+  .menu{background:var(--bleu-900);color:#dbe6f7;padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+  .menu .logo{display:flex;align-items:center;gap:8px;padding:4px 8px 14px;color:#fff;font-weight:600}
+  .menu .logo span.pastille{width:28px;height:28px;border-radius:8px;background:#fff;color:var(--bleu-900);display:grid;place-items:center;font-weight:800}
+  .menu a{color:#dbe6f7;text-decoration:none;padding:8px 10px;border-radius:8px;display:flex;justify-content:space-between}
+  .menu a.on,.menu a:hover{background:rgba(255,255,255,.12);color:#fff}
+  .menu .sec{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.6;padding:12px 10px 4px}
+  .menu .badge{background:#f0b429;color:#2a1d00;border-radius:999px;padding:0 7px;font-size:11px;font-weight:700}
+  .principal{display:flex;flex-direction:column;min-width:0}
+  .barre{display:flex;align-items:center;gap:10px;padding:10px 18px;background:var(--surface);border-bottom:1px solid var(--bord);flex-wrap:wrap}
+  .select{border:1px solid var(--bord);border-radius:8px;padding:6px 10px;background:var(--surface);color:var(--texte);font-size:13px}
+  .recherche{flex:1;min-width:220px;border:1px solid var(--bord);border-radius:8px;padding:7px 12px;background:var(--fond);color:var(--texte-2)}
+  .icone-btn{border:1px solid var(--bord);background:var(--surface);border-radius:8px;padding:6px 9px;cursor:pointer;color:var(--texte)}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--bleu-100);color:var(--bleu-700);display:grid;place-items:center;font-weight:700}
+  .contenu{padding:18px;display:flex;flex-direction:column;gap:16px}
+  h1{font-size:20px;margin:0} h2{font-size:15px;margin:0 0 10px} .sous{color:var(--texte-2);margin:2px 0 0}
+  .grille{display:grid;gap:14px} .g4{grid-template-columns:repeat(4,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g2{grid-template-columns:2fr 1fr}
+  .carte{background:var(--surface);border:1px solid var(--bord);border-radius:var(--rayon);padding:14px;box-shadow:var(--ombre);min-width:0}
+  .kpi .val{font-size:26px;font-weight:700} .kpi .lib{color:var(--texte-2);font-size:12.5px}
+  table{width:100%;border-collapse:collapse;font-size:13px} th{text-align:left;color:var(--texte-2);font-weight:600;border-bottom:1px solid var(--bord);padding:8px 6px}
+  td{border-bottom:1px solid var(--bord);padding:8px 6px;vertical-align:middle}
+  .statut{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+  .statut::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .s-brouillon{background:var(--gris-100);color:var(--gris-700)} .s-soumis{background:var(--bleu-100);color:var(--bleu-700)}
+  .s-reviser{background:var(--orange-bg);color:var(--orange)} .s-valide{background:var(--vert-bg);color:var(--vert)}
+  .s-verrou{background:var(--rouge-bg);color:var(--rouge)} .s-publie{background:var(--violet-bg);color:var(--violet)} .s-archive{background:var(--gris-100);color:var(--gris-500)}
+  .btn{border:1px solid var(--bord);background:var(--surface);color:var(--texte);border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer}
+  .btn.prim{background:var(--bleu-600);border-color:var(--bleu-600);color:#fff} .btn.ok{background:var(--vert);border-color:var(--vert);color:#fff}
+  .btn.warn{background:var(--orange-bg);border-color:#e5b46a;color:var(--orange)} .btn.danger{background:var(--rouge-bg);border-color:#e8a29d;color:var(--rouge)}
+  .ligne{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .esp{flex:1}
+  .barres{display:flex;align-items:flex-end;gap:10px;height:140px;padding-top:6px}
+  .barres div{flex:1;background:var(--bleu-600);border-radius:6px 6px 0 0;position:relative}
+  .barres div span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--texte-2)}
+  .progress{height:8px;background:var(--gris-100);border-radius:99px;overflow:hidden} .progress i{display:block;height:100%;background:var(--bleu-600)}
+  .info{background:var(--bleu-50);border:1px solid var(--bleu-100);border-radius:8px;padding:10px 12px;color:var(--texte)}
+  .alerte{background:var(--rouge-bg);border:1px solid #e8a29d;border-radius:8px;padding:10px 12px;color:var(--rouge)}
+  .ia{background:var(--violet-bg);border:1px dashed var(--violet);border-radius:8px;padding:10px 12px}
+  .etiq{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--texte-2)}
+  /* Éditeur */
+  .editeur{display:grid;grid-template-columns:1fr 290px;gap:14px}
+  .outils{display:flex;gap:4px;flex-wrap:wrap;padding:8px;border-bottom:1px solid var(--bord)}
+  .outils button{border:1px solid transparent;background:none;color:var(--texte);padding:5px 8px;border-radius:6px;cursor:pointer;font-size:13px}
+  .outils button:hover{background:var(--gris-100)} .sepv{width:1px;background:var(--bord);margin:0 4px}
+  .page{background:#fff;color:#1d2430;margin:16px auto;max-width:720px;padding:34px 44px;box-shadow:0 2px 8px rgba(0,0,0,.08);border-radius:4px;min-height:520px}
+  .entete-doc{display:grid;grid-template-columns:60px 1fr auto;gap:12px;border-bottom:2px solid var(--bleu-700);padding-bottom:10px;margin-bottom:16px;font-size:12px}
+  .entete-doc .lg{width:56px;height:56px;border-radius:8px;background:var(--bleu-700);color:#fff;display:grid;place-items:center;font-weight:800}
+  .formule{font-family:"Cambria Math","STIX Two Math",serif;background:#f7f9fc;border:1px solid #e2e8f0;border-radius:6px;padding:10px;text-align:center;font-size:17px;margin:10px 0}
+  pre.code{background:#0f172a;color:#e2e8f0;border-radius:6px;padding:10px;font-size:12.5px;overflow:auto}
+  .champ{display:flex;flex-direction:column;gap:4px;margin-bottom:10px} .champ label{font-size:12px;color:var(--texte-2);font-weight:600}
+  .champ .v{border:1px solid var(--bord);border-radius:7px;padding:6px 9px;background:var(--surface)} .req::after{content:" *";color:var(--rouge)}
+  /* Correction */
+  .correction{display:grid;grid-template-columns:190px 1fr 300px;gap:0;min-height:680px;border:1px solid var(--bord);border-radius:var(--rayon);overflow:hidden;background:var(--surface)}
+  .liste-copies{border-right:1px solid var(--bord);overflow:auto} .liste-copies div{padding:9px 12px;border-bottom:1px solid var(--bord);display:flex;justify-content:space-between;font-size:13px}
+  .liste-copies div.on{background:var(--bleu-50);border-left:3px solid var(--bleu-600)}
+  .zone-copie{background:var(--gris-100);display:flex;flex-direction:column}
+  .feuille{background:#fff;color:#222;margin:14px auto;width:min(92%,600px);min-height:560px;border-radius:3px;box-shadow:0 2px 8px rgba(0,0,0,.1);padding:26px 170px 26px 30px;position:relative;font-family:"Segoe Print","Comic Sans MS",cursive;font-size:14px}
+  .surl{background:rgba(255,214,0,.45)} .bulle{position:absolute;right:10px;background:#fff7d6;border:1px solid #e6c34a;border-radius:6px;padding:4px 7px;font-family:system-ui;font-size:11.5px;color:#5a4500;max-width:140px}
+  .trait{position:absolute;border:2px solid #d22;border-radius:50%}
+  .bareme{border-left:1px solid var(--bord);padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+  .q{display:grid;grid-template-columns:1fr 64px 40px;gap:6px;align-items:center;font-size:13px}
+  .q input{width:100%;border:1px solid var(--bord);border-radius:6px;padding:5px;text-align:right;background:var(--surface);color:var(--texte)}
+  .q input.err{border-color:var(--rouge);background:var(--rouge-bg)}
+  .total{display:flex;justify-content:space-between;font-weight:700;font-size:16px;border-top:2px solid var(--bord);padding-top:8px}
+  .catalogue .carte h3{margin:6px 0 2px;font-size:14px} .prix{font-weight:700;font-size:16px}
+  .vignette{height:110px;border-radius:8px;background:linear-gradient(135deg,var(--bleu-100),var(--bleu-50));display:grid;place-items:center;color:var(--bleu-700);font-weight:700}
+  .connexion{display:grid;place-items:center;min-height:640px;background:linear-gradient(160deg,var(--bleu-900),var(--bleu-600))}
+  .connexion .boite{background:var(--surface);border-radius:14px;padding:28px;width:380px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .connexion input{width:100%;border:1px solid var(--bord);border-radius:8px;padding:9px 11px;margin:4px 0 12px;background:var(--surface);color:var(--texte)}
+  .choix-etab div{border:1px solid var(--bord);border-radius:8px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between}
+  .legende{font-size:12px;color:var(--texte-2);padding:10px 20px}
+  @media (max-width:900px){.app{grid-template-columns:1fr}.menu{display:none}.g4,.g3,.g2,.editeur,.correction{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bandeau" role="banner">
+  <strong>Maquettes des principales interfaces — phase de conception</strong>
+  <span class="note">Maquettes statiques pour validation de l'ergonomie : les données affichées sont fictives. Elles ne constituent pas l'application.</span>
+  <span class="esp"></span>
+  <button class="icone-btn" id="theme" style="color:#fff;border-color:rgba(255,255,255,.4);background:transparent" aria-pressed="false">Mode sombre</button>
+</div>
+<nav class="onglets" role="tablist" aria-label="Écrans">
+  <button role="tab" aria-selected="true" data-e="e1">1. Connexion</button>
+  <button role="tab" aria-selected="false" data-e="e2">2. Tableau de bord enseignant</button>
+  <button role="tab" aria-selected="false" data-e="e3">3. Éditeur de document</button>
+  <button role="tab" aria-selected="false" data-e="e4">4. Espace de validation</button>
+  <button role="tab" aria-selected="false" data-e="e5">5. Bibliothèque et recherche</button>
+  <button role="tab" aria-selected="false" data-e="e6">6. Espace sécurisé des examens</button>
+  <button role="tab" aria-selected="false" data-e="e7">7. Correction des copies</button>
+  <button role="tab" aria-selected="false" data-e="e8">8. Catalogue et paiement</button>
+</nav>
+
+<!-- ============ 1. CONNEXION ============ -->
+<section class="ecran actif" id="e1" role="tabpanel" aria-label="Connexion">
+  <div class="connexion">
+    <div class="grille" style="grid-template-columns:repeat(2,auto);gap:24px;align-items:start">
+      <div class="boite">
+        <div class="ligne"><div class="avatar" style="background:var(--bleu-700);color:#fff">P</div><div><strong>Plateforme pédagogique</strong><div class="sous" style="font-size:12px">Du primaire à l'université</div></div></div>
+        <h1 style="margin:18px 0 12px">Connexion</h1>
+        <label class="etiq" for="id">Adresse e-mail ou téléphone</label>
+        <input id="id" value="a.ndiaye@etab-demo.sn">
+        <label class="etiq" for="mdp">Mot de passe</label>
+        <input id="mdp" type="password" value="••••••••••">
+        <div class="ligne"><a href="#">Mot de passe oublié ?</a><span class="esp"></span><button class="btn prim">Se connecter</button></div>
+        <hr style="border:none;border-top:1px solid var(--bord);margin:18px 0">
+        <button class="btn" style="width:100%">Se connecter avec le compte de l'établissement (SSO)</button>
+        <p class="sous" style="font-size:12px;margin-top:12px">Français · English</p>
+      </div>
+      <div class="boite">
+        <span class="etiq">Étape 2 sur 2 — double authentification</span>
+        <h2 style="margin-top:8px">Code de vérification</h2>
+        <p class="sous">Requis pour les profils administrateur, valideur et gestionnaire financier.</p>
+        <input value="4 8 2 · · ·" aria-label="Code à 6 chiffres" style="letter-spacing:.4em;text-align:center;font-size:18px">
+        <span class="etiq">Choisir l'établissement</span>
+        <div class="choix-etab" style="margin-top:8px">
+          <div><span>Lycée pilote de démonstration</span><span class="statut s-valide">Enseignant</span></div>
+          <div><span>Université de démonstration</span><span class="statut s-soumis">Vacataire · Valideur</span></div>
+        </div>
+        <button class="btn prim" style="width:100%">Continuer</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Coque partagée par les écrans 2 à 8 (générée en JS pour éviter la duplication) -->
+<template id="coque">
+  <div class="app">
+    <aside class="menu" aria-label="Menu principal">
+      <div class="logo"><span class="pastille">P</span> Plateforme pédagogique</div>
+      <a href="#" data-m="e2">Tableau de bord</a>
+      <div class="sec">Documents</div>
+      <a href="#" data-m="e3">Mes documents</a>
+      <a href="#" data-m="e5">Bibliothèque</a>
+      <a href="#">Modèles</a>
+      <a href="#" data-m="e4">Validation <span class="badge">4</span></a>
+      <div class="sec">Évaluations</div>
+      <a href="#" data-m="e6">Espace sécurisé</a>
+      <a href="#" data-m="e7">Correction <span class="badge">12</span></a>
+      <a href="#">Assistance IA</a>
+      <div class="sec">Ressources</div>
+      <a href="#" data-m="e8">Catalogue</a>
+      <a href="#">Archives</a>
+      <div class="sec">Établissement</div>
+      <a href="#">Paramétrage</a>
+    </aside>
+    <div class="principal">
+      <header class="barre">
+        <select class="select" aria-label="Établissement actif"><option>Université de démonstration</option><option>Lycée pilote de démonstration</option></select>
+        <select class="select" aria-label="Année académique"><option>2025-2026</option><option>2024-2025</option></select>
+        <div class="recherche" role="search">Rechercher un document, une UE, un chapitre…</div>
+        <button class="icone-btn" aria-label="Notifications">🔔 3</button>
+        <div class="avatar" title="Profil">AN</div>
+      </header>
+      <main class="contenu"></main>
+    </div>
+  </div>
+</template>
+
+<!-- ============ 2. TABLEAU DE BORD ENSEIGNANT ============ -->
+<section class="ecran" id="e2" role="tabpanel" aria-label="Tableau de bord enseignant"><div class="slot">
+  <div class="ligne"><div><h1>Bonjour, Awa Ndiaye</h1><p class="sous">Enseignante · Département d'informatique · 2025-2026</p></div><span class="esp"></span><button class="btn">Importer</button><button class="btn prim">+ Nouveau document</button></div>
+  <div class="grille g4">
+    <div class="carte kpi"><div class="val">18</div><div class="lib">Documents cette année</div></div>
+    <div class="carte kpi"><div class="val">3</div><div class="lib">En attente de validation</div></div>
+    <div class="carte kpi"><div class="val">1</div><div class="lib">À réviser</div></div>
+    <div class="carte kpi"><div class="val">42 / 60</div><div class="lib">Copies corrigées (session en cours)</div></div>
+  </div>
+  <div class="grille g2">
+    <div class="carte">
+      <div class="ligne"><h2>Mes documents récents</h2><span class="esp"></span><a href="#">Tout voir</a></div>
+      <table>
+        <thead><tr><th>Titre</th><th>Type</th><th>UE / Classe</th><th>Version</th><th>Statut</th></tr></thead>
+        <tbody>
+          <tr><td>Chapitre 1 — Concepts fondamentaux</td><td>Support de cours</td><td>UE Bases de données</td><td>1.2</td><td><span class="statut s-publie">Publié</span></td></tr>
+          <tr><td>TD 3 — Normalisation</td><td>Fiche de TD</td><td>UE Bases de données</td><td>1.0</td><td><span class="statut s-soumis">Soumis</span></td></tr>
+          <tr><td>Examen 1re session</td><td>Sujet d'examen</td><td>UE Bases de données</td><td>2.0</td><td><span class="statut s-verrou">Verrouillé</span></td></tr>
+          <tr><td>Syllabus EC Modélisation</td><td>Syllabus d'EC</td><td>EC Modélisation UML</td><td>0.4</td><td><span class="statut s-reviser">À réviser</span></td></tr>
+          <tr><td>Notes personnelles — séance 5</td><td>Fiche de cours</td><td>—</td><td>0.1</td><td><span class="statut s-brouillon">Brouillon</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="carte">
+      <h2>Couverture du programme</h2>
+      <p class="sous" style="margin-bottom:10px">Chapitres ayant au moins un document validé</p>
+      <div class="ligne" style="justify-content:space-between"><span>UE Bases de données</span><strong>7 / 9</strong></div><div class="progress"><i style="width:78%"></i></div><br>
+      <div class="ligne" style="justify-content:space-between"><span>EC Modélisation UML</span><strong>3 / 8</strong></div><div class="progress"><i style="width:37%"></i></div><br>
+      <div class="info"><strong>À faire :</strong> le valideur a demandé une révision du syllabus (commentaire du 2 décembre).</div>
+    </div>
+  </div>
+  <div class="carte">
+    <h2>Documents produits par mois</h2>
+    <div class="barres" role="img" aria-label="Histogramme : septembre 2, octobre 5, novembre 7, décembre 4">
+      <div style="height:25%"><span>sept.</span></div><div style="height:60%"><span>oct.</span></div><div style="height:85%"><span>nov.</span></div><div style="height:48%"><span>déc.</span></div>
+    </div><br>
+  </div>
+</div></section>
+
+<!-- ============ 3. ÉDITEUR ============ -->
+<section class="ecran" id="e3" role="tabpanel" aria-label="Éditeur de document"><div class="slot">
+  <div class="ligne"><div><h1>TD 3 — Normalisation des relations</h1><p class="sous">Fiche de TD · modèle « Fiche de TD (supérieur) » · version 1.1 brouillon · <span style="color:var(--vert)">enregistré il y a 4 s</span></p></div><span class="esp"></span><button class="btn">Prévisualiser</button><button class="btn">Exporter ▾</button><button class="btn prim">Soumettre à validation</button></div>
+  <div class="editeur">
+    <div class="carte" style="padding:0">
+      <div class="outils" role="toolbar" aria-label="Mise en forme">
+        <button><b>G</b></button><button><i>I</i></button><button><u>S</u></button><span class="sepv"></span>
+        <button>Titre ▾</button><button>• Liste</button><button>1. Liste</button><span class="sepv"></span>
+        <button>Tableau</button><button>Image</button><button>∑ Formule</button><button>&lt;/&gt; Code</button><button>Média</button><span class="sepv"></span>
+        <button>Commentaire</button><button>Historique</button>
+      </div>
+      <div style="background:var(--gris-100);padding:6px 0">
+        <div class="page">
+          <div class="entete-doc"><div class="lg">UD</div><div><strong>Université de démonstration</strong><br>Département d'informatique · Master 1<br>UE Bases de données relationnelles</div><div style="text-align:right">Année 2025-2026<br>Enseignante : A. Ndiaye</div></div>
+          <h2 style="font-size:18px">Exercice 1 — Dépendances fonctionnelles</h2>
+          <p>Soit la relation <em>R(A, B, C, D)</em> munie de l'ensemble de dépendances suivant :</p>
+          <div class="formule">F = { A → B,  B → C,  (A, D) → C }</div>
+          <p>1. Calculer la fermeture <span style="font-family:serif">{A}<sup>+</sup></span>. 2. Déterminer les clés candidates. 3. La relation est-elle en 3FN ?</p>
+          <h2 style="font-size:18px">Exercice 2 — Vérification en SQL</h2>
+          <pre class="code">SELECT a, COUNT(DISTINCT b) AS nb
+FROM r
+GROUP BY a
+HAVING COUNT(DISTINCT b) &gt; 1;  -- A → B violée ?</pre>
+        </div>
+      </div>
+    </div>
+    <aside class="carte">
+      <h2>Métadonnées</h2>
+      <div class="champ"><label class="req">Type de document</label><div class="v">Fiche de travaux dirigés</div></div>
+      <div class="champ"><label class="req">Niveau / UE / EC</label><div class="v">Master 1 · UE Bases de données</div></div>
+      <div class="champ"><label class="req">Discipline</label><div class="v">Informatique</div></div>
+      <div class="champ"><label class="req">Chapitre / compétence</label><div class="v">Normalisation · Modèle relationnel</div></div>
+      <div class="champ"><label class="req">Langue</label><div class="v">Français</div></div>
+      <div class="champ"><label class="req">Confidentialité</label><div class="v">Interne</div></div>
+      <div class="champ"><label class="req">Licence</label><div class="v">CC BY-NC-SA 4.0</div></div>
+      <div class="champ"><label>Durée</label><div class="v">3 h</div></div>
+      <div class="champ"><label>Mots-clés</label><div class="v">3FN, clé candidate, SQL</div></div>
+      <div class="info" style="font-size:12.5px">Les champs marqués * sont obligatoires pour soumettre (annexe 9.1). Statut et version sont automatiques.</div>
+    </aside>
+  </div>
+</div></section>
+
+<!-- ============ 4. VALIDATION ============ -->
+<section class="ecran" id="e4" role="tabpanel" aria-label="Espace de validation"><div class="slot">
+  <div class="ligne"><div><h1>Documents à valider</h1><p class="sous">Étape « Chef de département » · 4 documents · 1 en retard</p></div></div>
+  <div class="grille g2">
+    <div class="carte">
+      <table>
+        <thead><tr><th>Document</th><th>Auteur</th><th>Soumis le</th><th>Échéance</th><th></th></tr></thead>
+        <tbody>
+          <tr style="background:var(--bleu-50)"><td><strong>TD 3 — Normalisation</strong><br><span class="sous">Fiche de TD · v1.0</span></td><td>A. Ndiaye</td><td>01/12</td><td>08/12</td><td><span class="statut s-soumis">Soumis</span></td></tr>
+          <tr><td>Plan de cours — Réseaux</td><td>M. Diop</td><td>24/11</td><td style="color:var(--rouge);font-weight:600">01/12 — en retard</td><td><span class="statut s-soumis">Soumis</span></td></tr>
+          <tr><td>Examen 2e session — Algorithmique</td><td>F. Sarr</td><td>02/12</td><td>09/12</td><td><span class="statut s-soumis">Soumis</span></td></tr>
+          <tr><td>Guide de mémoire — Master</td><td>Comité</td><td>03/12</td><td>10/12</td><td><span class="statut s-soumis">Soumis</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="carte">
+      <h2>Décision — TD 3, version 1.0</h2>
+      <p class="sous">Empreinte de la version figée : 9f3a…c71e</p>
+      <div class="ligne" style="margin:8px 0"><button class="btn">Ouvrir le document</button><button class="btn">Comparer avec v0.9</button></div>
+      <label class="etiq" for="com">Commentaire (obligatoire pour « À réviser » ou « Rejeter »)</label>
+      <textarea id="com" rows="4" style="width:100%;border:1px solid var(--bord);border-radius:8px;padding:8px;margin-top:4px;background:var(--surface);color:var(--texte)">Exercice 1 : préciser la question 3 (3FN ou BCNF ?).</textarea>
+      <div class="ligne" style="margin-top:10px"><button class="btn danger">Rejeter</button><button class="btn warn">À réviser</button><span class="esp"></span><button class="btn ok">Valider et signer</button></div>
+      <p class="sous" style="font-size:12px;margin-top:8px">La validation demande votre code de double authentification ; elle est signée et horodatée.</p>
+      <h2 style="margin-top:14px">Historique</h2>
+      <ul style="margin:0;padding-left:18px;color:var(--texte-2);font-size:12.5px"><li>01/12 10:42 — Soumis par A. Ndiaye (v1.0)</li><li>28/11 16:05 — À réviser (v0.9) : « Ajouter le corrigé type »</li><li>27/11 09:12 — Soumis (v0.9)</li></ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ 5. BIBLIOTHÈQUE ============ -->
+<section class="ecran" id="e5" role="tabpanel" aria-label="Bibliothèque et recherche"><div class="slot">
+  <div class="ligne"><h1>Bibliothèque pédagogique</h1><span class="esp"></span><select class="select"><option>Mon établissement</option><option>Bibliothèque ouverte inter-établissements</option></select></div>
+  <div class="carte"><div class="ligne"><div class="recherche" style="background:var(--surface);color:var(--texte)">normalisation 3FN</div><button class="btn prim">Rechercher</button></div>
+    <div class="ligne" style="margin-top:10px"><span class="etiq">Filtres :</span><span class="statut s-soumis">Niveau : Master 1 ✕</span><span class="statut s-soumis">Discipline : Informatique ✕</span><button class="btn">+ Type</button><button class="btn">+ Auteur</button><button class="btn">+ Année</button><button class="btn">+ Statut</button><button class="btn">+ Compétence</button></div></div>
+  <div class="grille" style="grid-template-columns:220px 1fr">
+    <div class="carte"><h2>Affiner</h2>
+      <div class="etiq">Type</div><div>Support de cours (6)<br>Fiche de TD (4)<br>QCM (2)</div><br>
+      <div class="etiq">Année</div><div>2025-2026 (9)<br>2024-2025 (3)</div><br>
+      <div class="info" style="font-size:12px">Les compteurs ne portent que sur les documents que vous avez le droit de voir.</div></div>
+    <div class="carte">
+      <p class="sous">12 résultats · 0,18 s</p>
+      <div style="border-bottom:1px solid var(--bord);padding:10px 0"><strong>Chapitre 3 — Normalisation et formes normales</strong> <span class="statut s-publie">Publié</span><br><span class="sous">Support de cours · M1 · A. Ndiaye · 2025-2026</span><p style="margin:6px 0 0">… une relation est en <mark>3FN</mark> si elle est en 2FN et si tout attribut non clé … <mark>normalisation</mark> par décomposition …</p><div class="ligne" style="margin-top:6px"><button class="btn">Aperçu</button><button class="btn">☆ Favori</button></div></div>
+      <div style="border-bottom:1px solid var(--bord);padding:10px 0"><strong>QCM — Dépendances fonctionnelles</strong> <span class="statut s-publie">Publié</span><br><span class="sous">QCM · M1 · O. Faye · 2024-2025 · bibliothèque ouverte · CC BY 4.0</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ 6. ESPACE SÉCURISÉ ============ -->
+<section class="ecran" id="e6" role="tabpanel" aria-label="Espace sécurisé des examens"><div class="slot">
+  <div class="ligne"><div><h1>Espace sécurisé des examens</h1><p class="sous">Accès nominatif · toutes les consultations sont journalisées</p></div></div>
+  <div class="alerte">🔒 <strong>Examen 1re session — Bases de données</strong> est verrouillé jusqu'au <strong>15/01/2026 à 10:00</strong>. Aperçu filigrané à votre nom, téléchargement désactivé. Ces mesures réduisent le risque de fuite mais n'empêchent pas une capture d'écran.</div>
+  <div class="grille g3">
+    <div class="carte"><h2>Sujet</h2><span class="statut s-verrou">Verrouillé</span><p class="sous">v2.0 · validé et signé le 03/12 par le chef de département</p><button class="btn">Consulter (filigrané)</button></div>
+    <div class="carte"><h2>Corrigé et barème</h2><span class="statut s-verrou">Confidentiel</span><p class="sous">Publication automatique prévue le 16/01/2026 à 08:00</p><button class="btn">Consulter (filigrané)</button></div>
+    <div class="carte"><h2>Personnes autorisées</h2><div>A. Ndiaye — auteure<br>B. Sy — co-auteur<br>C. Ba — valideur désigné</div><button class="btn" style="margin-top:8px">Gérer les accès</button></div>
+  </div>
+  <div class="carte"><h2>Journal des accès</h2>
+    <table><thead><tr><th>Date</th><th>Personne</th><th>Action</th><th>Résultat</th></tr></thead><tbody>
+      <tr><td>04/12 09:14</td><td>A. Ndiaye</td><td>Aperçu du sujet</td><td><span class="statut s-valide">Autorisé</span></td></tr>
+      <tr><td>03/12 18:40</td><td>C. Ba</td><td>Validation</td><td><span class="statut s-valide">Autorisé</span></td></tr>
+      <tr><td>03/12 22:03</td><td>Compte d.k***</td><td>Tentative d'accès</td><td><span class="statut s-verrou">Refusé · alerte envoyée</span></td></tr>
+    </tbody></table></div>
+</div></section>
+
+<!-- ============ 7. CORRECTION ============ -->
+<section class="ecran" id="e7" role="tabpanel" aria-label="Correction des copies"><div class="slot">
+  <div class="ligne"><div><h1>Correction — Examen 1re session, Bases de données</h1><p class="sous">Session anonyme · double correction (seuil d'arbitrage : 2 points) · vous êtes correctrice n° 1</p></div><span class="esp"></span><div style="width:220px"><div class="ligne" style="justify-content:space-between;font-size:12px"><span>Avancement</span><strong>42 / 60</strong></div><div class="progress"><i style="width:70%"></i></div></div></div>
+  <div class="correction">
+    <div class="liste-copies" aria-label="Copies">
+      <div><span>Copie A7K2</span><span class="statut s-valide">✓</span></div>
+      <div class="on"><span>Copie Q4M9</span><span class="statut s-soumis">en cours</span></div>
+      <div><span>Copie T2B6</span><span></span></div><div><span>Copie Z8R1</span><span></span></div><div><span>Copie H3N5</span><span></span></div><div><span>Copie P9C4</span><span></span></div>
+    </div>
+    <div class="zone-copie">
+      <div class="outils" role="toolbar" aria-label="Outils d'annotation" style="background:var(--surface)">
+        <button>🖍 Surligner</button><button>💬 Commentaire</button><button>✓ ✗ Symboles</button><button>✎ Stylet</button><button>📋 Commentaires types</button><span class="sepv"></span><button>⟲</button><button>Page 1 / 3</button>
+      </div>
+      <div class="feuille">
+        <div style="font-family:system-ui;font-size:12px;color:#888;margin-bottom:14px">N° d'anonymat : Q4M9 — page 1</div>
+        <p><strong>Q1.</strong> {A}<sup>+</sup> = {A, B, C}</p>
+        <p><strong>Q2.</strong> Les clés candidates sont <span class="surl">(A, D)</span> car A et D n'apparaissent jamais à droite.</p>
+        <span class="bulle" style="top:88px">Bonne justification</span>
+        <p><strong>Q3.</strong> R est en 3FN car il n'y a pas de dépendance transitive.</p>
+        <span class="trait" style="left:22px;top:139px;width:350px;height:38px"></span>
+        <span class="bulle" style="top:150px">B → C est transitive : A → B → C</span>
+      </div>
+    </div>
+    <div class="bareme">
+      <h2 style="margin:0">Barème</h2>
+      <div class="q"><span>Q1 — Fermeture</span><input value="4"><span>/ 4</span></div>
+      <div class="q"><span>Q2 — Clés candidates</span><input value="5"><span>/ 5</span></div>
+      <div class="q"><span>Q3 — Forme normale</span><input class="err" value="7" aria-invalid="true"><span>/ 6</span></div>
+      <div style="color:var(--rouge);font-size:12px">7 dépasse le maximum de Q3 (6) : la valeur est refusée.</div>
+      <div class="q"><span>Q4 — Requête SQL</span><input value=""><span>/ 5</span></div>
+      <div class="total"><span>Total provisoire</span><span>9 / 20</span></div>
+      <div class="ia">
+        <div class="etiq" style="color:var(--violet)">Suggestion de l'IA — à vérifier</div>
+        <p style="margin:6px 0">Q3 : <strong>1 / 6</strong>. La réponse affirme l'absence de dépendance transitive alors que A → B → C en est une.</p>
+        <p class="sous" style="font-size:11.5px">Modèle configuré par l'établissement · copie transmise anonymisée · lecture du manuscrit possiblement imparfaite.</p>
+        <div class="ligne"><button class="btn ok">Accepter</button><button class="btn">Modifier</button><button class="btn danger">Rejeter</button></div>
+      </div>
+      <label class="etiq" for="cg">Commentaire général</label>
+      <textarea id="cg" rows="3" style="border:1px solid var(--bord);border-radius:8px;padding:8px;background:var(--surface);color:var(--texte)">Bonne maîtrise des fermetures ; revoir la définition de la 3FN.</textarea>
+      <div class="ligne"><span class="sous" style="font-size:12px">Enregistré automatiquement</span><span class="esp"></span><button class="btn prim">Copie suivante →</button></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ 8. CATALOGUE ============ -->
+<section class="ecran" id="e8" role="tabpanel" aria-label="Catalogue et paiement"><div class="slot">
+  <div class="ligne"><div><h1>Catalogue des ressources</h1><p class="sous">Les ressources obligatoires de vos classes et UE sont gratuites et n'apparaissent pas ici.</p></div><span class="esp"></span><button class="btn">🛒 Panier (1)</button></div>
+  <div class="grille g3 catalogue">
+    <div class="carte"><div class="vignette">Annales BFEM</div><h3>Annales corrigées — Mathématiques BFEM</h3><p class="sous">3e · 12 sujets d'examens blancs passés</p><div class="ligne"><span class="prix">2 500 FCFA</span><span class="esp"></span><button class="btn">Aperçu (2 p.)</button></div></div>
+    <div class="carte"><div class="vignette">Pack Terminale S</div><h3>Pack révision Bac — Physique-chimie</h3><p class="sous">Tle S · 8 fiches + 4 sujets corrigés</p><div class="ligne"><span class="prix">6 000 FCFA</span><span class="esp"></span><button class="btn">Aperçu</button></div></div>
+    <div class="carte" style="outline:2px solid var(--bleu-600)">
+      <h2>Paiement</h2>
+      <p>Annales corrigées — Mathématiques BFEM<br><strong>2 500 FCFA</strong></p>
+      <div class="etiq">Moyen de paiement</div>
+      <div class="choix-etab" style="margin-top:6px"><div><span>◉ Wave</span></div><div><span>○ Orange Money</span></div><div><span>○ Free Money</span></div><div><span>○ Carte bancaire</span></div></div>
+      <button class="btn prim" style="width:100%">Payer via l'agrégateur</button>
+      <p class="sous" style="font-size:12px">Vous serez redirigé vers le prestataire de paiement. Le téléchargement n'est débloqué qu'après confirmation du paiement par le prestataire. Aucune donnée de carte n'est conservée par la plateforme.</p>
+    </div>
+  </div>
+</div></section>
+
+<p class="legende">Charte : bleu institutionnel dominant, fonds blancs et gris clair, statuts colorés et toujours accompagnés d'un libellé (pas d'information portée par la couleur seule, WCAG 2.1 AA). Logo et couleurs personnalisables par établissement. L'écran de correction est prévu pour tablette avec stylet (outil « Stylet », Pointer Events).</p>
+
+<script>
+  // Injecte la coque applicative autour des écrans 2 à 8
+  const tpl=document.getElementById('coque');
+  document.querySelectorAll('.ecran .slot').forEach(slot=>{
+    const coque=tpl.content.cloneNode(true);
+    const ecran=slot.parentElement.id;
+    coque.querySelector('.contenu').append(...slot.childNodes);
+    coque.querySelectorAll('.menu a').forEach(a=>{ if(a.dataset.m===ecran) a.classList.add('on'); });
+    slot.replaceWith(coque);
+  });
+  function montrer(id){
+    document.querySelectorAll('.ecran').forEach(e=>e.classList.toggle('actif',e.id===id));
+    document.querySelectorAll('.onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.e===id));
+  }
+  document.querySelectorAll('.onglets button').forEach(b=>b.addEventListener('click',()=>montrer(b.dataset.e)));
+  document.addEventListener('click',e=>{ const a=e.target.closest('.menu a[data-m]'); if(a){e.preventDefault();montrer(a.dataset.m);} });
+  const t=document.getElementById('theme');
+  t.addEventListener('click',()=>{ const s=document.documentElement.dataset.theme==='sombre'; document.documentElement.dataset.theme=s?'':'sombre'; t.textContent=s?'Mode sombre':'Mode clair'; t.setAttribute('aria-pressed',String(!s)); });
+</script>
+</body>
+</html>

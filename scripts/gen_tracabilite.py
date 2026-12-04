@@ -1,0 +1,122 @@
+# Génère REQUIREMENTS_TRACEABILITY.md à partir d'une table unique
+import sys
+R = [
+# ref, module, prio, regles, apps, endpoints, interfaces, tests, sprint
+("F-01","M1","M","RG-01, RG-02","institutions, academic","/api/v1/etablissements/, /api/v1/structures/{type}/","Paramétrage institutionnel","test_structures_crud, test_isolation_structures","S3"),
+("F-02","M1","M","RG-04","accounts","/api/v1/utilisateurs/, /api/v1/imports/utilisateurs/","Gestion des comptes, assistant d'import","test_import_csv_rapport, test_import_doublons","S2–S3"),
+("F-03","M1","M","RG-40","accounts","/api/v1/auth/login/, /auth/refresh/, /auth/password-reset/, /auth/2fa/","Connexion, mot de passe oublié","test_login_throttle, test_reset_token_usage_unique","S2"),
+("F-04","M1","S","RG-04","accounts (sso)","/api/v1/auth/sso/{fournisseur}/","Connexion SSO","test_oidc_liaison_compte","S11"),
+("F-05","M1","M","RG-02","academic","/api/v1/affectations-enseignants/","Affectations","test_affectation_conditionne_droits","S3"),
+("F-10","M2","M","—","documents, exports","/api/v1/documents/, /documents/{id}/contenu/, /documents/{id}/export/","Éditeur","test_autosave, test_export_pdf_latex","S5"),
+("F-11","M2","M","RG-05","doc_templates","/api/v1/modeles/","Bibliothèque des modèles","test_modele_impose_metadonnees","S5"),
+("F-12","M2","M","—","doc_templates, institutions","/api/v1/documents/{id}/entete/","Éditeur (entête)","test_entete_contexte","S5"),
+("F-13","M2","S","—","assessments","/api/v1/banques-questions/, /sujets/generer/","Banque de questions","test_tirage_reproductible","S12"),
+("F-14","M2","S","—","documents (collab)","/api/v1/documents/{id}/commentaires/, /verrou/","Éditeur (commentaires)","test_verrou_optimiste_conflit","S12"),
+("F-15","M2","C","RG-33, RP-11","ai","/api/v1/ia/propositions/","Assistance IA","test_proposition_non_inseree_sans_action","V2"),
+("F-20","M3","M","—","files","/api/v1/fichiers/ (tus/multipart)","Import (glisser-déposer)","test_mime_reel, test_taille_max, test_antivirus, test_reprise","S4"),
+("F-21","M3","M","RP-04","files","/api/v1/fichiers/{id}/apercu/","Visionneuse","test_apercu_confidentiel_filigrane","S4"),
+("F-22","M3","S","—","files (ocr)","/api/v1/fichiers/{id}/ocr/","Import (OCR)","test_ocr_tache_indexe_texte","S11"),
+("F-30","M4","M","RG-06","documents, academic","/api/v1/documents/{id}/rattachements/","Formulaire de métadonnées","test_coherence_chapitre_discipline","S4"),
+("F-31","M4","M","RG-06","documents (metadata)","/api/v1/documents/{id}/metadonnees/?format=dc|lom","Formulaire de métadonnées","test_soumission_bloquee_metadonnee_manquante, test_export_dublin_core","S4"),
+("F-32","M4","S","—","documents (taxonomy)","/api/v1/mots-cles/, /taxonomies/","Espace documentaliste","test_taxonomie_controlee","S11"),
+("F-40","M5","M","RP-04, RG-03","search","/api/v1/recherche/","Barre de recherche, bibliothèque","test_recherche_ne_revele_pas_confidentiel, test_facettes_filtrees","S7"),
+("F-41","M5","M","—","search","/api/v1/recherche/?niveau=&discipline=…","Bibliothèque (filtres)","test_filtres_combines","S7"),
+("F-42","M5","C","—","search, ai","/api/v1/favoris/, /historique/, /recommandations/","Bibliothèque","test_favoris (si anticipé)","V2"),
+("F-50","M6","M","RG-15, RP-03","documents (versions)","/api/v1/documents/{id}/versions/, /versions/{a}/diff/{b}/, /restaurer/","Gestion des versions","test_version_immuable, test_restauration_cree_version","S6"),
+("F-51","M6","M","RG-07…RG-14","workflows","/api/v1/documents/{id}/transitions/, /api/v1/workflows/","Espace de validation, paramétrage","test_publication_sans_validation_refusee, test_version_soumise_figee","S6"),
+("F-52","M6","S","—","notifications","/api/v1/notifications/","Centre de notifications","test_notification_changement_statut","S6 (in-app) / S11 (e-mail, SMS)"),
+("F-60","M7","M","RG-12, RG-14, RG-19","sharing","/api/v1/publications/","Publication","test_publication_programmee, test_cible_classe","S7"),
+("F-61","M7","M","RG-02","sharing","/api/v1/partages/","Partage","test_partage_lecture_vs_modification","S7"),
+("F-62","M7","S","RG-16, RG-17","sharing","/api/v1/bibliotheque-ouverte/","Bibliothèque inter-établissements","test_licence_obligatoire","S13"),
+("F-63","M7","C","—","integrations","/api/v1/lti/, /documents/{id}/export/scorm/","—","test_scorm_manifest","V2"),
+("F-70","M8","M","RG-03, RG-18, RP-02, RP-04, RP-05","exam_security, audit","/api/v1/espace-confidentiel/, /acces-nominatifs/","Espace sécurisé des examens","test_apprenant_sujet_verrouille_refuse, test_admin_plateforme_sans_acces_contenu, test_minio_sans_url_presignee","S8"),
+("F-71","M8","S","—","exam_security","/api/v1/fichiers/{id}/telecharger/ (filigrane)","Espace sécurisé","test_filigrane_nominatif","S13"),
+("F-72","M8","S","RG-11","exam_security, sharing","(tâche programmée)","Espace sécurisé","test_publication_corrige_apres_epreuve","S13"),
+("F-80","M9","M","RG-13","archives","/api/v1/annees/{id}/cloturer/, /documents/{id}/reconduire/","Gestion des archives","test_archive_lecture_seule, test_reconduction","S8"),
+("F-81","M9","S","—","analytics","/api/v1/tableaux-de-bord/{profil}/","Tableaux de bord","test_indicateurs_sql","S13"),
+("F-82","M9","S","—","analytics","/api/v1/rapports/activite/","Rapports","test_export_rapport_xlsx","S13"),
+("F-90","M10","S","RG-19, RG-21, RG-22","catalog","/api/v1/catalogue/, /modes-acces/","Catalogue","test_document_obligatoire_reste_gratuit, test_sujet_non_passe_invendable","S14"),
+("F-91","M10","S","RG-20, RG-28","catalog","/api/v1/tarifs/, /packs/","Tableau de bord financier","test_seul_financier_fixe_prix, test_montant_decimal","S14"),
+("F-92","M10","S","RG-23, RG-25, RP-06, RP-07","payments","/api/v1/commandes/, /paiements/, /paiements/webhooks/{fournisseur}/","Panier, paiement","test_webhook_signature, test_webhook_idempotent","S14"),
+("F-93","M10","C","—","payments","/api/v1/abonnements/","—","—","V2"),
+("F-94","M10","C","—","catalog","/api/v1/codes-promo/","—","—","V2"),
+("F-95","M10","S","RG-23, RG-28","payments","/api/v1/telechargements/{jeton}/","Historique d'achats","test_paiement_en_attente_aucun_acces, test_lien_expire","S14"),
+("F-96","M10","S","RG-26","payments","/api/v1/recus/","Historique d'achats","test_numerotation_recus","S15"),
+("F-97","M10","S","—","payments, files","(génération à la volée)","—","test_filigrane_acheteur","S15"),
+("F-98","M10","C","—","payments","/api/v1/repartitions/","—","—","V2"),
+("F-99","M10","S","RG-20","payments, analytics","/api/v1/finances/tableau-de-bord/, /finances/export/","Tableau de bord financier","test_export_comptable_csv","S15"),
+("F-100","M11","M","—","grading, assessments","/api/v1/sessions-correction/, /baremes/","Espace de correction","test_session_liee_bareme","S9"),
+("F-101","M11","M","—","grading","/api/v1/sessions-correction/{id}/copies/, /lots-numerisation/","Dépôt de copie, numérisation","test_depot_apres_date_limite, test_decoupage_qr","S9"),
+("F-102","M11","M","RG-36","grading","/api/v1/sessions-correction/{id}/anonymat/","Espace de correction","test_copie_anonyme_ne_revele_pas_identite, test_levee_anonymat_tracee","S9"),
+("F-103","M11","M","RP-09","grading","/api/v1/copies/{id}/annotations/","Interface de correction","test_annotation_separee_original","S10"),
+("F-104","M11","M","RP-08, RG-29, RG-30, RG-31","grading","/api/v1/copies/{id}/points/","Interface de correction","test_note_ne_depasse_pas_bareme, test_note_verrouillee","S10"),
+("F-105","M11","S","—","grading","/api/v1/sessions-correction/{id}/auto-correction/","Interface de correction","test_qcm_auto_modifiable","S12"),
+("F-106","M11","S","RG-37","grading","/api/v1/affectations-correcteurs/, /arbitrages/","Espace de correction","test_arbitrage_seuil","S12"),
+("F-107","M11","S","—","grading, analytics","/api/v1/sessions-correction/{id}/avancement/","Espace de correction","test_stats_par_question","S12"),
+("F-108","M11","S","RG-34, RG-35","ai (similarity)","/api/v1/rapports-similitude/","Espace de correction","test_aucune_sanction_auto, test_copie_anonymisee_avant_envoi","S17"),
+("F-109","M11","M","RG-39","grading","/api/v1/sessions-correction/{id}/restitution/","Espace apprenant","test_restitution_programmee","S10"),
+("F-110","M11","S","RG-38","grading","/api/v1/demandes-revision/","Espace apprenant","test_revision_hors_delai_refusee","S13"),
+("F-111","M11","M","RG-30","grading, integrations","/api/v1/sessions-correction/{id}/export/, /api/v1/integrations/scolarite/notes/","Espace de correction","test_export_xlsx_csv, test_webhook_notes_signe","S10"),
+("F-112","M11","S","RG-33, RG-35","ai","/api/v1/ia/traitements/, /ia/propositions/{id}/valider/","Panneau IA de correction","test_proposition_ia_non_definitive_sans_validation","S16"),
+("F-113","M11","S","RG-34","ai","/api/v1/ia/indices-generation/","Rapport de similitude","test_indice_presente_avec_limites","S17"),
+("F-114","M11","S","RG-35","ai, files","/api/v1/ia/transcriptions/","Interface de correction","test_service_htr_non_configure_signale","S17"),
+("F-115","M11","S","RG-33","ai","/api/v1/ia/retours/","Interface de correction","test_retour_modifiable_avant_envoi","S16"),
+("F-116","M11","S","—","ai, analytics","/api/v1/ia/syntheses-classe/","Tableau de bord enseignant","test_synthese_tracee","S16"),
+]
+assert len(R)==60, len(R)
+from collections import Counter
+c=Counter(r[2] for r in R); print(c, file=sys.stderr)
+mods={"M1":"Utilisateurs et structures","M2":"Création de documents","M3":"Import et numérisation","M4":"Classement et métadonnées","M5":"Recherche et consultation","M6":"Versions et validation","M7":"Partage et diffusion","M8":"Sécurisation des évaluations","M9":"Archivage et statistiques","M10":"Paiement","M11":"Correction des copies"}
+out=[]
+out.append("""# REQUIREMENTS_TRACEABILITY — Matrice de traçabilité des exigences
+
+> Relie chaque exigence **effectivement définie** dans le cahier des charges (60 exigences, de F-01 à F-116) à son module, sa priorité MoSCoW (inchangée), ses règles de gestion, ses composants techniques, ses endpoints, ses interfaces et ses tests.
+>
+> **État au 4 décembre 2026 : phase d'analyse et de conception.** Aucun code n'est encore écrit : les colonnes « composants », « endpoints », « interfaces » et « tests » décrivent ce qui est **prévu**. La colonne « Statut » passera à *En cours*, *Implémenté*, puis *Validé* au fil des sprints ; la colonne « Validation » recevra la référence du rapport de test.
+>
+> Les composants sont des applications Django sous `backend/apps/<app>/` ; les endpoints sont préfixés par `/api/v1/`. Les sprints renvoient au plan `documentation/gestion-projet/11-plan-sprints.md`.
+
+## Synthèse
+
+| Priorité | Nombre | Cible |
+|---|---|---|
+| M | %d | V1 — obligatoires avant recette |
+| S | %d | V1 selon capacité, sinon V1.x |
+| C | %d | V2 |
+| **Total** | **60** | |
+
+## Matrice détaillée
+""" % (c["M"],c["S"],c["C"]))
+cur=None
+for r in R:
+    if r[1]!=cur:
+        cur=r[1]
+        out.append(f"\n### {cur} — {mods[cur]}\n")
+        out.append("| Réf. | Prio. | Règles de gestion | Composants (`backend/apps/`) | Endpoints prévus | Interfaces | Tests prévus | Sprint | Statut | Validation |")
+        out.append("|---|---|---|---|---|---|---|---|---|---|")
+    ref,m,p,rg,apps,ep,ui,t,sp=r
+    out.append(f"| {ref} | **{p}** | {rg} | {apps} | `{ep}` | {ui} | `{t}` | {sp} | À faire | — |")
+out.append("""
+## Exigences non fonctionnelles
+
+| Réf. | Domaine | Composants | Vérification prévue | Sprint | Statut |
+|---|---|---|---|---|---|
+| ENF-01 | Sécurité | accounts, audit, config | ZAP + revue OWASP Top 10, tests de permissions | Continu, audit S19 | À faire |
+| ENF-02 | Données personnelles | accounts (consentements), audit | Registre des traitements, validation juridique | S3, S19 | À faire |
+| ENF-03 | Performance | search, frontend | Lighthouse Slow 3G ; k6 sur 100 000 documents | S7, S19 | À faire |
+| ENF-04 | Montée en charge | infrastructure | k6, 10 000 utilisateurs virtuels | S19 | À faire |
+| ENF-05 | Disponibilité, sauvegardes | infrastructure, database/scripts | Test de restauration chronométré | S1, S19 | À faire |
+| ENF-06 | Hors ligne | frontend (PWA), mobile | Tests de synchronisation | S7 (PWA), S18 | À faire |
+| ENF-07 | Ergonomie | frontend | Tests utilisateurs pilote | Continu | À faire |
+| ENF-08 | Accessibilité WCAG 2.1 AA | frontend | axe-core en CI + audit manuel | Continu | À faire |
+| ENF-09 | Multilinguisme, RTL | frontend, documents | Tests i18n, rendu RTL | S1, S5 | À faire |
+| ENF-10 | Interopérabilité | api, integrations | Validation du schéma OpenAPI en CI | Continu | À faire |
+| ENF-11 | Maintenabilité ≥ 70 % | tous | Seuil de couverture bloquant en CI | Continu | À faire |
+| ENF-12 | Propriété intellectuelle | documents | Licence obligatoire | S4 | À faire |
+| ENF-13 | Sécurité des paiements | payments | Tests de rejeu et de signature | S14 | À faire |
+
+## Exigences ajoutées par le prompt maître
+
+Voir `documentation/analyse/02-exigences.md` §3 (EP-01 à EP-19). Elles sont planifiées comme suit : EP-01, EP-02 (S1–S2) ; EP-03, EP-05, EP-06 (S3) ; EP-04, EP-07 (S5) ; EP-08 (S4) ; EP-09 (S6) ; EP-11, EP-12 (S8–S10) ; EP-17 (S7) ; EP-10, EP-13, EP-14, EP-16, EP-18 (S11–S17) ; EP-15 (V2) ; EP-19 (continu).
+""")
+open(sys.argv[1],"w").write("\n".join(out))

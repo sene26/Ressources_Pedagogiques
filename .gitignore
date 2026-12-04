@@ -1,0 +1,29 @@
+# Secrets et environnements
+.env
+.env.*
+!.env.example
+
+# Sauvegardes de base de données
+database/backups/*
+!database/backups/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.coverage
+htmlcov/
+
+# Node / front-end
+node_modules/
+dist/
+coverage/
+
+# Flutter
+mobile/.dart_tool/
+mobile/build/
+
+# Éditeurs et système
+.idea/
+.vscode/
+.DS_Store
