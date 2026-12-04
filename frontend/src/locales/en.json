@@ -1,19 +1,24 @@
 {
-  "app": { "nom": "Teaching platform", "sousTitre": "From primary school to university" },
+  "app": {
+    "nom": "Teaching platform",
+    "sousTitre": "From primary school to university"
+  },
   "connexion": {
     "titre": "Sign in",
     "identifiant": "Email or phone number",
     "motDePasse": "Password",
     "valider": "Sign in",
     "enCours": "Signing in…",
-    "obligatoire": "Required field"
+    "obligatoire": "Required field",
+    "oubli": "Forgot your password?"
   },
   "menu": {
     "principal": "Main menu",
     "accueil": "Dashboard",
     "etablissements": "Institutions",
     "parametres": "Institution settings",
-    "deconnexion": "Sign out"
+    "deconnexion": "Sign out",
+    "comptes": "Accounts"
   },
   "barre": {
     "etablissement": "Active institution",
@@ -48,7 +53,12 @@
     "enregistre": "Setting saved.",
     "nonDefini": "not set"
   },
-  "commun": { "chargement": "Loading…", "erreur": "An error occurred: {{message}}", "oui": "Yes", "non": "No" },
+  "commun": {
+    "chargement": "Loading…",
+    "erreur": "An error occurred: {{message}}",
+    "oui": "Yes",
+    "non": "No"
+  },
   "roles": {
     "ADMIN_PLATEFORME": "Platform administrator",
     "ADMIN_ETAB": "Institution administrator",
@@ -59,5 +69,75 @@
     "PARENT": "Parent or guardian",
     "DOCUMENTALISTE": "Librarian",
     "GESTIONNAIRE_FINANCIER": "Finance officer"
+  },
+  "deuxFacteurs": {
+    "titre": "Two-factor authentication",
+    "consigne": "Enter the 6-digit code shown by your authenticator app.",
+    "code": "Code",
+    "secours": "Phone unavailable? Enter a recovery code (XXXX-XXXX).",
+    "valider": "Verify",
+    "activationTitre": "Set up two-factor authentication",
+    "activationExplication": "Your profile requires two-factor authentication. Install an authenticator app (for example FreeOTP, Aegis or Google Authenticator) on your phone, then continue.",
+    "activer": "Start",
+    "scanner": "Scan this QR code with the app, then enter the code it shows.",
+    "qr": "Setup QR code",
+    "cleManuelle": "Or enter this key manually:",
+    "confirmer": "Confirm and sign in",
+    "codesTitre": "Your recovery codes",
+    "codesExplication": "Write these codes down and keep them safe. Each one allows a single sign-in if your phone is unavailable. They will not be shown again.",
+    "codesNotes": "I have saved my codes"
+  },
+  "motDePasse": {
+    "oubliTitre": "Forgot password",
+    "envoyer": "Send me a link",
+    "retour": "Back to sign in",
+    "nouveauTitre": "Choose a password",
+    "regles": "At least 10 characters, not only digits, different from your name.",
+    "nouveau": "New password",
+    "confirmation": "Confirm",
+    "tropCourt": "At least 10 characters.",
+    "differents": "The two passwords do not match.",
+    "enregistrer": "Save"
+  },
+  "comptes": {
+    "titre": "Accounts",
+    "nouveau": "New account",
+    "nom": "Last name",
+    "prenoms": "First names",
+    "matricule": "ID number",
+    "roles": "Roles",
+    "creer": "Create account",
+    "cree": "Account created: an activation link has been sent.",
+    "rattache": "Existing account linked to the institution.",
+    "import": "Import accounts (CSV or Excel)",
+    "importFormat": "Columns: identifiant, nom, prenoms (required), roles (codes separated by |), matricule, date_naissance. Run a simulation first.",
+    "fichier": "File",
+    "simuler": "Simulate",
+    "importer": "Import",
+    "simulerDabord": "Run a simulation first",
+    "resultatSimulation": "Simulation",
+    "resultatImport": "Import done",
+    "bilan": "{{total}} row(s), {{crees}} created, {{rattaches}} linked, {{erreurs}} row(s) with errors",
+    "ligne": "Row",
+    "problemes": "Problems",
+    "rechercher": "Search",
+    "personne": "Person",
+    "etat": "Status",
+    "actions": "Actions",
+    "enregistrer": "Save",
+    "enregistre": "Saved.",
+    "suspendu": "Suspended",
+    "actif": "Active",
+    "motDePasseDefini": "Account activated",
+    "enAttenteActivation": "Awaiting activation",
+    "deuxFacteursActive": "Two-factor enabled",
+    "deuxFacteursInactive": "Two-factor not enabled",
+    "modifierRoles": "Roles",
+    "suspendre": "Suspend",
+    "reactiver": "Reactivate",
+    "renvoyerActivation": "Resend activation",
+    "reinitialiser2fa": "Reset 2FA",
+    "confirmer2fa": "Reset this account's two-factor authentication? The person will have to set it up again at next sign-in.",
+    "page": "Page {{page}} of {{pages}} ({{total}} accounts)"
   }
 }

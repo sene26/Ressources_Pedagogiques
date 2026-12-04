@@ -6,6 +6,8 @@ import {
   rafraichir,
   requete,
   type AppartenanceApi,
+  type ReponseConnexion,
+  type SessionOuverte,
   type UtilisateurApi,
 } from "../../services/api";
 
@@ -13,7 +15,10 @@ interface Session {
   utilisateur: UtilisateurApi | null;
   etablissement: AppartenanceApi | null;
   chargement: boolean;
-  connecter: (identifiant: string, motDePasse: string) => Promise<void>;
+  /** Première étape : renvoie la réponse pour que l'écran enchaîne sur le second facteur si besoin. */
+  connecter: (identifiant: string, motDePasse: string) => Promise<ReponseConnexion>;
+  /** Ouvre la session après la dernière étape de connexion. */
+  ouvrir: (session: SessionOuverte) => void;
   deconnecter: () => Promise<void>;
   changerEtablissement: (uuid: string) => void;
 }
@@ -55,12 +60,18 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
 
   const connecter = useCallback(
     async (identifiant: string, motDePasse: string) => {
-      const r = await requete<{ acces: string; utilisateur: UtilisateurApi }>("/auth/connexion/", {
+      return requete<ReponseConnexion>("/auth/connexion/", {
         methode: "POST",
         corps: { identifiant, mot_de_passe: motDePasse },
       });
-      definirJeton(r.acces);
-      appliquer(r.utilisateur);
+    },
+    [],
+  );
+
+  const ouvrir = useCallback(
+    (session: SessionOuverte) => {
+      definirJeton(session.acces);
+      appliquer(session.utilisateur);
     },
     [appliquer],
   );
@@ -87,8 +98,8 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
   );
 
   const valeur = useMemo(
-    () => ({ utilisateur, etablissement, chargement, connecter, deconnecter, changerEtablissement }),
-    [utilisateur, etablissement, chargement, connecter, deconnecter, changerEtablissement],
+    () => ({ utilisateur, etablissement, chargement, connecter, ouvrir, deconnecter, changerEtablissement }),
+    [utilisateur, etablissement, chargement, connecter, ouvrir, deconnecter, changerEtablissement],
   );
   return <ContexteSession.Provider value={valeur}>{children}</ContexteSession.Provider>;
 }

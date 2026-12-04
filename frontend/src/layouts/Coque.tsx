@@ -43,6 +43,11 @@ export function Coque() {
               {t("menu.etablissements")}
             </NavLink>
           )}
+          {estAdminEtab && (
+            <NavLink to="/comptes" className={lien}>
+              {t("menu.comptes")}
+            </NavLink>
+          )}
           {etablissement && (
             <NavLink to="/parametres" className={lien}>
               {t("menu.parametres")}
