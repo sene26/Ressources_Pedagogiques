@@ -2,6 +2,7 @@
 import uuid
 
 import django.db.models.deletion
+import django.db.models.manager
 import django.utils.timezone
 from django.conf import settings
 from django.db import migrations, models
@@ -148,6 +149,10 @@ class Migration(migrations.Migration):
                 "default_manager_name": "objects",
                 "indexes": [models.Index(fields=["etablissement", "concerne", "finalite"], name="ix_consentement")],
             },
+            managers=[
+                ("objects", django.db.models.manager.Manager()),
+                ("all_tenants", django.db.models.manager.Manager()),
+            ],
         ),
         migrations.CreateModel(
             name="JetonRafraichissement",

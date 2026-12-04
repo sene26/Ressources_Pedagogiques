@@ -13,8 +13,8 @@ Ordre d'évaluation :
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from .tenant import etablissement_courant

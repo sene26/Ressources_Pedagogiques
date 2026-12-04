@@ -1,5 +1,6 @@
 # Migration écrite à la main ; la CI vérifie `makemigrations --check`.
 import django.db.models.deletion
+import django.db.models.manager
 from django.conf import settings
 from django.db import migrations, models
 
@@ -28,5 +29,9 @@ class Migration(migrations.Migration):
                 "default_manager_name": "objects",
                 "constraints": [models.UniqueConstraint(fields=("etablissement", "cle"), name="uq_parametre")],
             },
+            managers=[
+                ("objects", django.db.models.manager.Manager()),
+                ("all_tenants", django.db.models.manager.Manager()),
+            ],
         ),
     ]
