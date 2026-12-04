@@ -5,7 +5,8 @@ _Dernière mise à jour : 4 décembre 2026_
 ## État général
 
 - **Phase 1 — Analyse et conception** : livrée (`documentation/`).
-- **Phase 2 — Socle technique, sprint 1** : **terminé et validé par la CI sur MariaDB 11.8** (PR #1, exécution GitHub Actions n° 47333535245).
+- **Phase 2 — Socle technique, sprint 1** : **terminé et validé par la CI sur MariaDB 11.8** (PR #1).
+- **Sprint 2 — comptes et double authentification** : **terminé et validé par la CI** (PR #2, empilée sur #1) : 46 tests purs, 60 tests d'intégration sur MariaDB, couverture 90 %, restauration conforme, build front-end.
 - Décisions D-01 à D-08 : propositions par défaut retenues au démarrage (MariaDB 11.8 LTS, Django 5.2 LTS, stockage objet en API S3 pure — SeaweedFS en développement —, multi-tenant en base partagée). Elles restent révisables.
 
 ## Contrainte de l'environnement de rédaction
@@ -61,19 +62,22 @@ Restent non vérifiés : le lancement complet de Docker Compose (services Seawee
 
 ## Fonctionnalités opérationnelles
 
-Validées par les tests en CI : isolation entre établissements, connexion et jetons, gestion des établissements et des paramètres, journal d'audit, sauvegarde/restauration. Exigences touchées : F-01 (partiel), F-03 (partiel), EP-01, EP-02, EP-04 (partiel), EP-06 (modèle seulement), ENF-05 (scripts), ENF-09 (FR/EN), ENF-11 (CI).
+Validées par les tests en CI : isolation entre établissements, connexion et jetons, gestion des établissements et des paramètres, journal d'audit, sauvegarde/restauration. Exigences touchées : F-01 (partiel), F-02, F-03 (sauf SMS), RG-40, EP-01, EP-02, EP-04 (partiel), EP-06 (modèle seulement), ENF-05, ENF-09 (FR/EN), ENF-11.
 
 ## Fonctionnalités restantes
 
-Tout le reste du backlog. Prochain sprint (S2) : réinitialisation du mot de passe par e-mail, double authentification TOTP obligatoire pour AP/AE/VP/GF, gestion des comptes et import CSV/Excel.
+Tout le reste du backlog. Prochain sprint (S3) : structures pédagogiques (cycles, niveaux, classes, départements, filières, UE, EC), années académiques, affectation des enseignants (F-05), rattachement des apprenants et des parents, consentements, chargement des référentiels.
 
 ## Anomalies et points ouverts
 
-- 2FA **non encore imposée** : un profil qui l'exige peut aujourd'hui se connecter avec le seul mot de passe (prévu au S2 ; ne pas ouvrir la plateforme à de vrais utilisateurs avant).
+- 2FA : imposée depuis le sprint 2 pour AP, AE, valideurs et gestionnaires financiers.
+- SMS : aucune passerelle contractualisée ; les comptes sans e-mail ne reçoivent pas encore de lien d'activation (l'interface le signale).
+- Import de comptes synchrone (5 000 lignes, 5 Mo au maximum) ; passage en tâche de fond si les volumes réels l'exigent.
 - Image `chrislusf/seaweedfs:latest` non épinglée : épingler une version au premier lancement.
 - MinIO non utilisé (décision D-02) : écart assumé au prompt maître, à confirmer.
 
 ## Prochaines étapes
 
 1. Générer et committer les fichiers verrouillés (`pip-compile --generate-hashes`, `package-lock.json`).
-2. Sprint 2.
+2. Fusionner les PR #1 et #2 dans `main` après relecture.
+3. Sprint 3.
