@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 import secrets
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import jwt
 from django.conf import settings
@@ -53,6 +53,45 @@ def lire_acces(jeton: str) -> Utilisateur:
     if utilisateur is None:
         raise JetonInvalide("Compte inexistant ou désactivé.")
     return utilisateur
+
+
+DUREE_INTERMEDIAIRE_SECONDES = 300
+
+
+def emettre_intermediaire(utilisateur: Utilisateur) -> str:
+    """Jeton prouvant que le mot de passe est correct, en attente du second facteur (5 min).
+    Il ne donne accès à aucune ressource (type distinct du jeton d'accès)."""
+    maintenant = datetime.now(tz=UTC)
+    charge = {
+        "sub": str(utilisateur.uuid),
+        "type": "second_facteur",
+        "iat": maintenant,
+        "exp": maintenant + timedelta(seconds=DUREE_INTERMEDIAIRE_SECONDES),
+    }
+    return jwt.encode(charge, _conf()["CLE_SIGNATURE"], algorithm=_conf()["ALGORITHME"])
+
+
+def lire_intermediaire(jeton: str) -> Utilisateur:
+    try:
+        charge = jwt.decode(
+            jeton, _conf()["CLE_SIGNATURE"], algorithms=[_conf()["ALGORITHME"]],
+            options={"require": ["exp", "iat", "sub", "type"]},
+        )
+    except jwt.PyJWTError as exc:
+        raise JetonInvalide("Étape de connexion expirée : recommencez.") from exc
+    if charge.get("type") != "second_facteur":
+        raise JetonInvalide("Type de jeton inattendu.")
+    utilisateur = Utilisateur.objects.filter(uuid=charge["sub"], is_active=True).first()
+    if utilisateur is None:
+        raise JetonInvalide("Compte inexistant ou désactivé.")
+    return utilisateur
+
+
+def revoquer_tout(utilisateur: Utilisateur) -> None:
+    """Ferme toutes les sessions (après changement de mot de passe ou de second facteur)."""
+    JetonRafraichissement.objects.filter(utilisateur=utilisateur, revoque_le__isnull=True).update(
+        revoque_le=timezone.now()
+    )
 
 
 def _empreinte(valeur: str) -> str:

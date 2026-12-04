@@ -1,6 +1,10 @@
 """Tests automatisés : toujours sur MariaDB réelle (PM §9), jamais sur SQLite."""
-from .base import *  # noqa: F401,F403
-from .base import DATABASES, JWT, REST_FRAMEWORK, env
+import os
+
+os.environ.setdefault("CLE_CHIFFREMENT_SECRETS", "cle-de-test-fictive")
+
+from .base import *  # noqa: E402,F401,F403
+from .base import DATABASES, JWT, REST_FRAMEWORK, env  # noqa: E402
 
 # Le compte de test doit pouvoir créer la base test_* : on utilise le compte migrateur.
 DATABASES["default"]["USER"] = env("MARIADB_MIGRATOR_USER", DATABASES["default"]["USER"])
