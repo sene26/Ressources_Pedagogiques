@@ -65,4 +65,5 @@ class Command(BaseCommand):
         for identifiant, *_ in COMPTES:
             self.stdout.write(f"  {identifiant}")
         if not os.environ.get("DEMO_MOT_DE_PASSE"):
-            self.stdout.write(self.style.WARNING(f"Mot de passe des nouveaux comptes (affiché une seule fois) : {mot_de_passe}"))
+            message = f"Mot de passe des nouveaux comptes (affiché une seule fois) : {mot_de_passe}"
+            self.stdout.write(self.style.WARNING(message))

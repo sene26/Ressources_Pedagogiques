@@ -18,7 +18,9 @@ class UtilisateurAdmin(UserAdmin):
         ("Identité", {"fields": ("nom", "prenoms", "email", "telephone", "date_naissance", "langue")}),
         ("Droits", {"fields": ("is_active", "is_staff", "is_platform_admin", "is_superuser")}),
     )
-    add_fieldsets = ((None, {"classes": ("wide",), "fields": ("identifiant", "nom", "prenoms", "password1", "password2")}),)
+    add_fieldsets = (
+        (None, {"classes": ("wide",), "fields": ("identifiant", "nom", "prenoms", "password1", "password2")}),
+    )
     filter_horizontal = []
 
 

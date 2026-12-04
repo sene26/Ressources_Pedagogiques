@@ -52,7 +52,7 @@ def evenement_securite(type_evenement: str, gravite: str, *, utilisateur=None, d
                        etablissement_id: int | None = None) -> EvenementSecurite:
     return EvenementSecurite.objects.create(
         etablissement_id=etablissement_id if etablissement_id is not None else etablissement_courant(),
-        utilisateur_id=utilisateur.pk if utilisateur is not None and getattr(utilisateur, "is_authenticated", False) else None,
+        utilisateur_id=utilisateur.pk if getattr(utilisateur, "is_authenticated", False) else None,
         type_evenement=type_evenement,
         gravite=gravite,
         details=details,

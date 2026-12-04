@@ -14,7 +14,8 @@ Ordre d'évaluation :
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Callable, Protocol
+from collections.abc import Callable
+from typing import Any, Protocol
 
 from .tenant import etablissement_courant
 

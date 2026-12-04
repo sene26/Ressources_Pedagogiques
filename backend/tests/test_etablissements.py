@@ -50,9 +50,10 @@ def test_parametre_modifiable_par_l_admin_etablissement_seulement(client_pour, a
 
 
 def test_parametre_valeur_invalide(client_pour, admin_a, etab_a):
-    reponse = client_pour(admin_a, etab_a).put("/api/v1/parametres/fichier.taille_max_mo/", {"valeur": 99999}, format="json")
+    client = client_pour(admin_a, etab_a)
+    reponse = client.put("/api/v1/parametres/fichier.taille_max_mo/", {"valeur": 99999}, format="json")
     assert reponse.status_code == 400
-    assert client_pour(admin_a, etab_a).put("/api/v1/parametres/inconnu/", {"valeur": 1}, format="json").status_code == 404
+    assert client.put("/api/v1/parametres/inconnu/", {"valeur": 1}, format="json").status_code == 404
 
 
 def test_etablissement_inactif_inaccessible(client_pour, admin_a, etab_a):

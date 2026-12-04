@@ -34,25 +34,28 @@ class Region(models.Model):
         return self.nom
 
 
+class OrdreEnseignement(models.TextChoices):
+    PRIMAIRE = "PRIMAIRE", "Primaire"
+    MOYEN = "MOYEN", "Moyen"
+    SECONDAIRE = "SECONDAIRE", "Secondaire"
+    SUPERIEUR = "SUPERIEUR", "Supérieur"
+    PRO = "PRO", "Formation professionnelle"
+    MIXTE = "MIXTE", "Mixte"
+
+
 class TypeEtablissement(models.Model):
-    class Ordre(models.TextChoices):
-        PRIMAIRE = "PRIMAIRE", "Primaire"
-        MOYEN = "MOYEN", "Moyen"
-        SECONDAIRE = "SECONDAIRE", "Secondaire"
-        SUPERIEUR = "SUPERIEUR", "Supérieur"
-        PRO = "PRO", "Formation professionnelle"
-        MIXTE = "MIXTE", "Mixte"
+    Ordre = OrdreEnseignement
 
     code = models.CharField(max_length=30, unique=True)
     libelle = models.CharField(max_length=100)
-    ordre_enseignement = models.CharField(max_length=20, choices=Ordre.choices)
+    ordre_enseignement = models.CharField(max_length=20, choices=OrdreEnseignement.choices)
 
     class Meta:
         db_table = "type_etablissement"
         ordering = ["libelle"]
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(ordre_enseignement__in=[c[0] for c in Ordre.choices]),
+                condition=models.Q(ordre_enseignement__in=OrdreEnseignement.values),
                 name="ck_type_etab_ordre",
             )
         ]

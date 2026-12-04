@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 import secrets
 import uuid
-from datetime import datetime, timezone as dt_timezone
+from datetime import UTC, datetime
 
 import jwt
 from django.conf import settings
@@ -28,7 +28,7 @@ def _conf():
 
 
 def emettre_acces(utilisateur: Utilisateur) -> str:
-    maintenant = datetime.now(tz=dt_timezone.utc)
+    maintenant = datetime.now(tz=UTC)
     charge = {
         "sub": str(utilisateur.uuid),
         "type": "acces",

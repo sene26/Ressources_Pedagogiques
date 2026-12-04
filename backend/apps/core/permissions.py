@@ -7,7 +7,6 @@ from rest_framework import exceptions
 
 from . import authz, tenant
 
-
 ENTETE_ETABLISSEMENT = "HTTP_X_ETABLISSEMENT"
 
 

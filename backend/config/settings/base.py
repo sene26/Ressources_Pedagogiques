@@ -2,9 +2,9 @@
 
 Toute valeur sensible vient de l'environnement : aucun secret dans le code (PM §16).
 """
+import os
 from datetime import timedelta
 from pathlib import Path
-import os
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -172,7 +172,13 @@ CSRF_TRUSTED_ORIGINS = env_liste("CSRF_TRUSTED_ORIGINS")
 
 # --- Redis / Celery ------------------------------------------------------------------
 REDIS_URL = env("REDIS_URL", "redis://redis:6379/0")
-CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL, "KEY_PREFIX": "pp"}}
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": REDIS_URL,
+        "KEY_PREFIX": "pp",
+    }
+}
 CELERY_BROKER_URL = REDIS_URL
 CELERY_RESULT_BACKEND = None
 CELERY_TASK_ACKS_LATE = True

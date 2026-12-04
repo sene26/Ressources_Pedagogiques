@@ -14,7 +14,7 @@ def test_chaine_verifiable(admin_a):
         journaliser(None, "test.action", details={"i": i}, acteur_id=admin_a.id)
     call_command("verifier_journal_audit")  # ne lève pas
     entrees = list(JournalAudit.objects.order_by("id"))
-    assert all(e.empreinte_precedente == p.empreinte for p, e in zip(entrees, entrees[1:]))
+    assert all(e.empreinte_precedente == p.empreinte for p, e in zip(entrees, entrees[1:], strict=False))
 
 
 def test_modification_interdite_par_la_base():

@@ -6,9 +6,9 @@ Voir documentation/architecture/05-multi-etablissements.md §3 ①.
 """
 from __future__ import annotations
 
+from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import Iterator
 
 _etablissement_courant: ContextVar[int | None] = ContextVar("etablissement_courant", default=None)
 _acces_global: ContextVar[bool] = ContextVar("acces_global", default=False)

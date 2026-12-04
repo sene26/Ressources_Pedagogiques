@@ -167,7 +167,9 @@ class AppartenanceEtablissement(models.Model):
         db_table = "appartenance_etablissement"
         constraints = [
             models.UniqueConstraint(fields=["utilisateur", "etablissement"], name="uq_appartenance"),
-            models.CheckConstraint(condition=models.Q(statut__in=["ACTIVE", "SUSPENDUE", "CLOSE"]), name="ck_app_statut"),
+            models.CheckConstraint(
+                condition=models.Q(statut__in=["ACTIVE", "SUSPENDUE", "CLOSE"]), name="ck_app_statut"
+            ),
             models.CheckConstraint(
                 condition=models.Q(date_fin__isnull=True) | models.Q(date_fin__gte=models.F("date_debut")),
                 name="ck_app_dates",
