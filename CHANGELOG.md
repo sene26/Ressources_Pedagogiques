@@ -10,8 +10,11 @@ Format inspiré de « Keep a Changelog ». Les versions suivent les phases du pr
 - Infrastructure : Docker Compose (dev et prod), configuration et comptes MariaDB, sauvegarde / restauration / test de restauration, Nginx, CI GitHub Actions sur MariaDB 11.8.
 - Tests : 31 tests purs (exécutés), 45 tests d'intégration et 4 tests front-end (écrits, à exécuter en CI).
 
-### Non vérifié
-- Exécution sur MariaDB, migrations, Docker Compose et build front-end : à confirmer par la CI.
+### Corrigé
+- Portée d'une énumération dans un `Meta` de modèle, gestionnaires des modèles locaux dans les migrations, test de tâche Celery, règles Ruff.
+
+### Vérifié en CI
+- Migrations, 34 tests d'intégration sur MariaDB 11.8 (couverture 91 %), restauration de sauvegarde conforme, build front-end.
 
 ## [0.1.0-conception] — 2026-12-04
 

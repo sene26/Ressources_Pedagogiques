@@ -2,7 +2,7 @@
 
 Plateforme multi-établissements de création, validation, diffusion, commercialisation, correction et archivage des documents pédagogiques, du primaire à l'université — conçue pour le contexte sénégalais et paramétrable pour d'autres systèmes éducatifs.
 
-> **État : sprint 1 (socle technique) écrit, en attente de sa première exécution en CI sur MariaDB.** Voir `PROJECT_STATUS.md` pour ce qui a été vérifié et ce qui ne l'a pas encore été.
+> **État : sprint 1 (socle technique) terminé, CI verte sur MariaDB 11.8.** Voir `PROJECT_STATUS.md` pour ce qui a été vérifié et ce qui ne l'a pas encore été.
 
 ## Documents de référence
 

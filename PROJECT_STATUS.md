@@ -5,7 +5,7 @@ _Dernière mise à jour : 4 décembre 2026_
 ## État général
 
 - **Phase 1 — Analyse et conception** : livrée (`documentation/`).
-- **Phase 2 — Socle technique, sprint 1** : **code écrit, pas encore exécuté sur MariaDB.**
+- **Phase 2 — Socle technique, sprint 1** : **terminé et validé par la CI sur MariaDB 11.8** (PR #1, exécution GitHub Actions n° 47333535245).
 - Décisions D-01 à D-08 : propositions par défaut retenues au démarrage (MariaDB 11.8 LTS, Django 5.2 LTS, stockage objet en API S3 pure — SeaweedFS en développement —, multi-tenant en base partagée). Elles restent révisables.
 
 ## Contrainte de l'environnement de rédaction
@@ -14,12 +14,24 @@ Le sprint 1 a été écrit dans un environnement **sans accès réseau pour pip/
 
 | Élément | État |
 |---|---|
-| Migrations Django | **Écrites à la main** ; la CI exécute `makemigrations --check` pour détecter tout écart avec les modèles |
+| Migrations Django | Écrites à la main, confirmées conformes par `makemigrations --check` en CI |
 | Fichiers de dépendances verrouillés (`requirements/*.txt`, `package-lock.json`) | **Non générés** : seuls les fichiers `.in` / `package.json` (plages de versions) existent. À produire avec `pip-compile --generate-hashes` et `npm install` au premier lancement, puis à committer |
-| Tests d'intégration (MariaDB) et tests front-end | **Écrits, non exécutés** |
+| Tests d'intégration (MariaDB) et tests front-end | Exécutés en CI : voir ci-dessous |
 | Docker Compose | **Écrit, non lancé** |
 
-Rien de ce qui précède ne doit être considéré comme validé tant que la CI GitHub (job « Back-end », service MariaDB 11.8) n'est pas passée au vert.
+**Mise à jour : la CI GitHub est passée au vert** après trois corrections (variable hors de portée dans un `Meta` de modèle, gestionnaires des modèles locaux à déclarer dans les migrations, test de tâche Celery) et la mise en conformité Ruff.
+
+| Contrôle CI (MariaDB 11.8, Python 3.12, Node 22) | Résultat |
+|---|---|
+| `makemigrations --check` puis `migrate` (25 migrations, dont déclencheurs) | OK |
+| Tests purs | 31 réussis |
+| Tests d'intégration sur MariaDB | **34 réussis**, couverture du code métier **91 %** (seuil 70 %) |
+| Vérification d'intégrité du journal d'audit | OK |
+| Sauvegarde → restauration → comparaison (CHECKSUM de chaque table, déclencheurs) | **Restauration conforme** |
+| Ruff, contrats d'imports | OK |
+| Front-end : vérification des types, tests Vitest, build Vite | OK |
+
+Restent non vérifiés : le lancement complet de Docker Compose (services SeaweedFS, OpenSearch, Nginx) et les fichiers de dépendances verrouillés.
 
 ## Ce qui a réellement été vérifié
 
@@ -49,7 +61,7 @@ Rien de ce qui précède ne doit être considéré comme validé tant que la CI 
 
 ## Fonctionnalités opérationnelles
 
-Aucune n'est déclarée opérationnelle tant que la CI n'a pas tourné. Exigences touchées : F-01 (partiel), F-03 (partiel), EP-01, EP-02, EP-04 (partiel), EP-06 (modèle seulement), ENF-05 (scripts), ENF-09 (FR/EN), ENF-11 (CI).
+Validées par les tests en CI : isolation entre établissements, connexion et jetons, gestion des établissements et des paramètres, journal d'audit, sauvegarde/restauration. Exigences touchées : F-01 (partiel), F-03 (partiel), EP-01, EP-02, EP-04 (partiel), EP-06 (modèle seulement), ENF-05 (scripts), ENF-09 (FR/EN), ENF-11 (CI).
 
 ## Fonctionnalités restantes
 
@@ -63,6 +75,5 @@ Tout le reste du backlog. Prochain sprint (S2) : réinitialisation du mot de pas
 
 ## Prochaines étapes
 
-1. Pousser sur GitHub et faire passer la CI ; corriger ce qu'elle révèle (migrations, lint, types TypeScript).
-2. Générer et committer les fichiers verrouillés (`pip-compile --generate-hashes`, `package-lock.json`).
-3. Sprint 2.
+1. Générer et committer les fichiers verrouillés (`pip-compile --generate-hashes`, `package-lock.json`).
+2. Sprint 2.
