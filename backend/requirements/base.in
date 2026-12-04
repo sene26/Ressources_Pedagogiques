@@ -1,0 +1,13 @@
+# Dépendances directes de production. Le fichier verrouillé base.txt (versions exactes
+# + empreintes) est produit par :  pip-compile --generate-hashes requirements/base.in
+# Il n'a pas pu être généré lors de la rédaction (pas d'accès réseau) : voir PROJECT_STATUS.md.
+Django>=5.2,<5.3
+djangorestframework>=3.16,<4
+drf-spectacular>=0.28
+django-cors-headers>=4.7
+mysqlclient>=2.2
+argon2-cffi>=23.1
+PyJWT>=2.9
+celery[redis]>=5.5,<6
+redis>=5.2
+gunicorn>=23

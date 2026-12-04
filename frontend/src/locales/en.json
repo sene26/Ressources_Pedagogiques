@@ -1,0 +1,63 @@
+{
+  "app": { "nom": "Teaching platform", "sousTitre": "From primary school to university" },
+  "connexion": {
+    "titre": "Sign in",
+    "identifiant": "Email or phone number",
+    "motDePasse": "Password",
+    "valider": "Sign in",
+    "enCours": "Signing in…",
+    "obligatoire": "Required field"
+  },
+  "menu": {
+    "principal": "Main menu",
+    "accueil": "Dashboard",
+    "etablissements": "Institutions",
+    "parametres": "Institution settings",
+    "deconnexion": "Sign out"
+  },
+  "barre": {
+    "etablissement": "Active institution",
+    "aucunEtablissement": "No institution",
+    "theme": "Toggle theme",
+    "langue": "Language"
+  },
+  "accueil": {
+    "bonjour": "Hello, {{prenoms}}",
+    "roles": "Your roles in this institution",
+    "aucunRole": "No role assigned",
+    "etablissements": "Your institutions",
+    "adminPlateforme": "Platform administrator"
+  },
+  "etablissements": {
+    "titre": "Institutions",
+    "nom": "Name",
+    "sigle": "Acronym",
+    "type": "Type",
+    "region": "Region",
+    "code": "Official code",
+    "actif": "Active",
+    "creer": "Create institution",
+    "nouveau": "New institution",
+    "cree": "Institution created.",
+    "vide": "No institution."
+  },
+  "parametres": {
+    "titre": "Institution settings",
+    "parDefaut": "default value",
+    "enregistrer": "Save",
+    "enregistre": "Setting saved.",
+    "nonDefini": "not set"
+  },
+  "commun": { "chargement": "Loading…", "erreur": "An error occurred: {{message}}", "oui": "Yes", "non": "No" },
+  "roles": {
+    "ADMIN_PLATEFORME": "Platform administrator",
+    "ADMIN_ETAB": "Institution administrator",
+    "VALIDEUR": "Pedagogical reviewer",
+    "ENSEIGNANT": "Teacher (author)",
+    "CO_AUTEUR": "Co-author",
+    "APPRENANT": "Learner",
+    "PARENT": "Parent or guardian",
+    "DOCUMENTALISTE": "Librarian",
+    "GESTIONNAIRE_FINANCIER": "Finance officer"
+  }
+}
