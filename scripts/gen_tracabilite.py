@@ -64,6 +64,13 @@ R = [
 ("F-116","M11","S","—","ai, analytics","/api/v1/ia/syntheses-classe/","Tableau de bord enseignant","test_synthese_tracee","S16"),
 ]
 assert len(R)==60, len(R)
+# Statut d'implémentation (mis à jour à chaque sprint) : ref -> (statut, validation)
+STATUT = {
+    "F-01": ("Partiel (S1) : établissements, référentiels pays/régions/types ; structures pédagogiques au S3",
+             "Tests écrits (tests/test_etablissements.py), à exécuter en CI sur MariaDB"),
+    "F-03": ("Partiel (S1) : connexion, jetons rotatifs, déconnexion ; réinitialisation e-mail/SMS et 2FA au S2",
+             "Tests écrits (tests/test_authentification.py), à exécuter en CI sur MariaDB"),
+}
 from collections import Counter
 c=Counter(r[2] for r in R); print(c, file=sys.stderr)
 mods={"M1":"Utilisateurs et structures","M2":"Création de documents","M3":"Import et numérisation","M4":"Classement et métadonnées","M5":"Recherche et consultation","M6":"Versions et validation","M7":"Partage et diffusion","M8":"Sécurisation des évaluations","M9":"Archivage et statistiques","M10":"Paiement","M11":"Correction des copies"}
@@ -72,7 +79,7 @@ out.append("""# REQUIREMENTS_TRACEABILITY — Matrice de traçabilité des exige
 
 > Relie chaque exigence **effectivement définie** dans le cahier des charges (60 exigences, de F-01 à F-116) à son module, sa priorité MoSCoW (inchangée), ses règles de gestion, ses composants techniques, ses endpoints, ses interfaces et ses tests.
 >
-> **État au 4 décembre 2026 : phase d'analyse et de conception.** Aucun code n'est encore écrit : les colonnes « composants », « endpoints », « interfaces » et « tests » décrivent ce qui est **prévu**. La colonne « Statut » passera à *En cours*, *Implémenté*, puis *Validé* au fil des sprints ; la colonne « Validation » recevra la référence du rapport de test.
+> **État au 4 décembre 2026 : sprint 1 (socle technique) écrit.** Sauf mention contraire, les colonnes « composants », « endpoints », « interfaces » et « tests » décrivent ce qui est **prévu**. Aucun test d'intégration n'a encore été exécuté sur MariaDB : la colonne « Validation » l'indique. La colonne « Statut » passera à *En cours*, *Implémenté*, puis *Validé* au fil des sprints ; la colonne « Validation » recevra la référence du rapport de test.
 >
 > Les composants sont des applications Django sous `backend/apps/<app>/` ; les endpoints sont préfixés par `/api/v1/`. Les sprints renvoient au plan `documentation/gestion-projet/11-plan-sprints.md`.
 
@@ -95,7 +102,8 @@ for r in R:
         out.append("| Réf. | Prio. | Règles de gestion | Composants (`backend/apps/`) | Endpoints prévus | Interfaces | Tests prévus | Sprint | Statut | Validation |")
         out.append("|---|---|---|---|---|---|---|---|---|---|")
     ref,m,p,rg,apps,ep,ui,t,sp=r
-    out.append(f"| {ref} | **{p}** | {rg} | {apps} | `{ep}` | {ui} | `{t}` | {sp} | À faire | — |")
+    st,va=STATUT.get(ref,("À faire","—"))
+    out.append(f"| {ref} | **{p}** | {rg} | {apps} | `{ep}` | {ui} | `{t}` | {sp} | {st} | {va} |")
 out.append("""
 ## Exigences non fonctionnelles
 
@@ -105,13 +113,13 @@ out.append("""
 | ENF-02 | Données personnelles | accounts (consentements), audit | Registre des traitements, validation juridique | S3, S19 | À faire |
 | ENF-03 | Performance | search, frontend | Lighthouse Slow 3G ; k6 sur 100 000 documents | S7, S19 | À faire |
 | ENF-04 | Montée en charge | infrastructure | k6, 10 000 utilisateurs virtuels | S19 | À faire |
-| ENF-05 | Disponibilité, sauvegardes | infrastructure, database/scripts | Test de restauration chronométré | S1, S19 | À faire |
+| ENF-05 | Disponibilité, sauvegardes | infrastructure, database/scripts | Test de restauration chronométré | S1, S19 | Scripts écrits (S1), test de restauration intégré à la CI, non encore exécuté |
 | ENF-06 | Hors ligne | frontend (PWA), mobile | Tests de synchronisation | S7 (PWA), S18 | À faire |
 | ENF-07 | Ergonomie | frontend | Tests utilisateurs pilote | Continu | À faire |
 | ENF-08 | Accessibilité WCAG 2.1 AA | frontend | axe-core en CI + audit manuel | Continu | À faire |
-| ENF-09 | Multilinguisme, RTL | frontend, documents | Tests i18n, rendu RTL | S1, S5 | À faire |
+| ENF-09 | Multilinguisme, RTL | frontend, documents | Tests i18n, rendu RTL | S1, S5 | Partiel : interface FR/EN (S1) ; RTL au S5 |
 | ENF-10 | Interopérabilité | api, integrations | Validation du schéma OpenAPI en CI | Continu | À faire |
-| ENF-11 | Maintenabilité ≥ 70 % | tous | Seuil de couverture bloquant en CI | Continu | À faire |
+| ENF-11 | Maintenabilité ≥ 70 % | tous | Seuil de couverture bloquant en CI | Continu | En place dans la CI (S1), non encore exécutée |
 | ENF-12 | Propriété intellectuelle | documents | Licence obligatoire | S4 | À faire |
 | ENF-13 | Sécurité des paiements | payments | Tests de rejeu et de signature | S14 | À faire |
 

@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* Mode sombre piloté par la classe .dark sur <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Charte (PM §11.1) : bleu institutionnel, personnalisable par établissement via --couleur-primaire */
+@theme {
+  --color-institution-900: #0b2a55;
+  --color-institution-700: #123f80;
+  --color-institution-600: var(--couleur-primaire, #1a56b0);
+  --color-institution-100: #e6eefb;
+  --color-institution-50: #f3f7fd;
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-institution-600);
+  outline-offset: 2px;
+}

@@ -1,0 +1,11 @@
+{
+  "identities": [
+    {
+      "name": "plateforme-dev",
+      "credentials": [
+        { "accessKey": "dev-acces-a-remplacer", "secretKey": "dev-secret-a-remplacer" }
+      ],
+      "actions": ["Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

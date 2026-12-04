@@ -2,7 +2,7 @@
 
 Plateforme multi-établissements de création, validation, diffusion, commercialisation, correction et archivage des documents pédagogiques, du primaire à l'université — conçue pour le contexte sénégalais et paramétrable pour d'autres systèmes éducatifs.
 
-> **État : phase 1 — analyse et conception terminées, en attente de validation des choix structurants.** Aucun code applicatif n'est encore écrit. Voir `PROJECT_STATUS.md`.
+> **État : sprint 1 (socle technique) écrit, en attente de sa première exécution en CI sur MariaDB.** Voir `PROJECT_STATUS.md` pour ce qui a été vérifié et ce qui ne l'a pas encore été.
 
 ## Documents de référence
 
@@ -30,6 +30,18 @@ Plateforme multi-établissements de création, validation, diffusion, commercial
 | 15 | Plan de développement par sprints | `documentation/gestion-projet/11-plan-sprints.md` |
 | 16 | Risques | `documentation/gestion-projet/12-risques.md` |
 | 17 | Décisions et ambiguïtés à valider | `documentation/gestion-projet/13-ambiguites.md` |
+
+## Démarrage en développement
+
+```bash
+cp .env.example .env            # puis remplacer toutes les valeurs « remplacer »
+docker compose up --build       # MariaDB, Redis, stockage S3, OpenSearch, API, workers, front-end
+docker compose exec backend python manage.py creer_donnees_demo   # données fictives
+```
+
+- Front-end : http://localhost:5173 · API : http://localhost:8000/api/v1/ · documentation OpenAPI : http://localhost:8000/api/v1/docs/ · e-mails de test : http://localhost:8025
+- Tests back-end (sur MariaDB) : `docker compose exec backend pytest`
+- Sauvegarde et test de restauration : `database/scripts/sauvegarder.sh`, `database/scripts/verifier_restauration.sh`
 
 ## Pile technique visée (à confirmer : décision D-01)
 

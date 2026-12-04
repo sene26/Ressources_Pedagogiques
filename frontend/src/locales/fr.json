@@ -1,0 +1,63 @@
+{
+  "app": { "nom": "Plateforme pédagogique", "sousTitre": "Du primaire à l'université" },
+  "connexion": {
+    "titre": "Connexion",
+    "identifiant": "Adresse e-mail ou téléphone",
+    "motDePasse": "Mot de passe",
+    "valider": "Se connecter",
+    "enCours": "Connexion…",
+    "obligatoire": "Champ obligatoire"
+  },
+  "menu": {
+    "principal": "Menu principal",
+    "accueil": "Tableau de bord",
+    "etablissements": "Établissements",
+    "parametres": "Paramètres de l'établissement",
+    "deconnexion": "Se déconnecter"
+  },
+  "barre": {
+    "etablissement": "Établissement actif",
+    "aucunEtablissement": "Aucun établissement",
+    "theme": "Changer de thème",
+    "langue": "Langue"
+  },
+  "accueil": {
+    "bonjour": "Bonjour, {{prenoms}}",
+    "roles": "Vos rôles dans cet établissement",
+    "aucunRole": "Aucun rôle attribué",
+    "etablissements": "Vos établissements",
+    "adminPlateforme": "Administrateur de la plateforme"
+  },
+  "etablissements": {
+    "titre": "Établissements",
+    "nom": "Nom",
+    "sigle": "Sigle",
+    "type": "Type",
+    "region": "Région",
+    "code": "Code officiel",
+    "actif": "Actif",
+    "creer": "Créer l'établissement",
+    "nouveau": "Nouvel établissement",
+    "cree": "Établissement créé.",
+    "vide": "Aucun établissement."
+  },
+  "parametres": {
+    "titre": "Paramètres de l'établissement",
+    "parDefaut": "valeur par défaut",
+    "enregistrer": "Enregistrer",
+    "enregistre": "Paramètre enregistré.",
+    "nonDefini": "non défini"
+  },
+  "commun": { "chargement": "Chargement…", "erreur": "Une erreur est survenue : {{message}}", "oui": "Oui", "non": "Non" },
+  "roles": {
+    "ADMIN_PLATEFORME": "Administrateur de la plateforme",
+    "ADMIN_ETAB": "Administrateur d'établissement",
+    "VALIDEUR": "Valideur pédagogique",
+    "ENSEIGNANT": "Enseignant auteur",
+    "CO_AUTEUR": "Co-auteur",
+    "APPRENANT": "Apprenant",
+    "PARENT": "Parent ou tuteur",
+    "DOCUMENTALISTE": "Documentaliste",
+    "GESTIONNAIRE_FINANCIER": "Gestionnaire financier"
+  }
+}

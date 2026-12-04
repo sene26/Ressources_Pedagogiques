@@ -1,0 +1,34 @@
+[project]
+name = "plateforme-pedagogique-backend"
+version = "0.2.0"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+testpaths = ["tests_purs", "tests"]
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+source = ["apps"]
+omit = ["*/migrations/*", "*/admin.py", "*/apps.py", "*/management/commands/creer_donnees_demo.py"]
+
+[tool.coverage.report]
+fail_under = 70
+show_missing = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101"]
+
+[tool.importlinter]
+root_package = "apps"
+
+[[tool.importlinter.contracts]]
+name = "Le noyau ne dépend d'aucune application métier (hors imports tardifs documentés)"
+type = "forbidden"
+source_modules = ["apps.core.tenant", "apps.core.authz"]
+forbidden_modules = ["apps.institutions", "apps.accounts", "apps.audit"]
