@@ -7,4 +7,4 @@ class AccountsConfig(AppConfig):
     verbose_name = "Comptes et habilitations"
 
     def ready(self):
-        from . import authentication  # noqa: F401 — extension OpenAPI du schéma JWT
+        from . import authentication, policies  # noqa: F401 — schéma JWT OpenAPI, règles d'autorisation

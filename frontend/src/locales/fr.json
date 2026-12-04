@@ -1,19 +1,24 @@
 {
-  "app": { "nom": "Plateforme pédagogique", "sousTitre": "Du primaire à l'université" },
+  "app": {
+    "nom": "Plateforme pédagogique",
+    "sousTitre": "Du primaire à l'université"
+  },
   "connexion": {
     "titre": "Connexion",
     "identifiant": "Adresse e-mail ou téléphone",
     "motDePasse": "Mot de passe",
     "valider": "Se connecter",
     "enCours": "Connexion…",
-    "obligatoire": "Champ obligatoire"
+    "obligatoire": "Champ obligatoire",
+    "oubli": "Mot de passe oublié ?"
   },
   "menu": {
     "principal": "Menu principal",
     "accueil": "Tableau de bord",
     "etablissements": "Établissements",
     "parametres": "Paramètres de l'établissement",
-    "deconnexion": "Se déconnecter"
+    "deconnexion": "Se déconnecter",
+    "comptes": "Comptes"
   },
   "barre": {
     "etablissement": "Établissement actif",
@@ -48,7 +53,12 @@
     "enregistre": "Paramètre enregistré.",
     "nonDefini": "non défini"
   },
-  "commun": { "chargement": "Chargement…", "erreur": "Une erreur est survenue : {{message}}", "oui": "Oui", "non": "Non" },
+  "commun": {
+    "chargement": "Chargement…",
+    "erreur": "Une erreur est survenue : {{message}}",
+    "oui": "Oui",
+    "non": "Non"
+  },
   "roles": {
     "ADMIN_PLATEFORME": "Administrateur de la plateforme",
     "ADMIN_ETAB": "Administrateur d'établissement",
@@ -59,5 +69,75 @@
     "PARENT": "Parent ou tuteur",
     "DOCUMENTALISTE": "Documentaliste",
     "GESTIONNAIRE_FINANCIER": "Gestionnaire financier"
+  },
+  "deuxFacteurs": {
+    "titre": "Double authentification",
+    "consigne": "Saisissez le code à 6 chiffres affiché par votre application d'authentification.",
+    "code": "Code",
+    "secours": "Téléphone indisponible ? Saisissez un code de secours (format XXXX-XXXX).",
+    "valider": "Valider",
+    "activationTitre": "Activer la double authentification",
+    "activationExplication": "Votre profil exige une double authentification. Installez une application d'authentification (par exemple FreeOTP, Aegis ou Google Authenticator) sur votre téléphone, puis continuez.",
+    "activer": "Commencer",
+    "scanner": "Scannez ce code QR avec l'application, puis saisissez le code affiché.",
+    "qr": "Code QR de configuration",
+    "cleManuelle": "Ou saisissez cette clé manuellement :",
+    "confirmer": "Confirmer et se connecter",
+    "codesTitre": "Vos codes de secours",
+    "codesExplication": "Notez ces codes et conservez-les en lieu sûr. Chacun permet une seule connexion si votre téléphone est indisponible. Ils ne seront plus affichés.",
+    "codesNotes": "J'ai noté mes codes"
+  },
+  "motDePasse": {
+    "oubliTitre": "Mot de passe oublié",
+    "envoyer": "Recevoir un lien",
+    "retour": "Retour à la connexion",
+    "nouveauTitre": "Choisir un mot de passe",
+    "regles": "Au moins 10 caractères, pas uniquement des chiffres, différent de votre nom.",
+    "nouveau": "Nouveau mot de passe",
+    "confirmation": "Confirmation",
+    "tropCourt": "10 caractères au minimum.",
+    "differents": "Les deux mots de passe sont différents.",
+    "enregistrer": "Enregistrer"
+  },
+  "comptes": {
+    "titre": "Comptes",
+    "nouveau": "Nouveau compte",
+    "nom": "Nom",
+    "prenoms": "Prénoms",
+    "matricule": "Matricule",
+    "roles": "Rôles",
+    "creer": "Créer le compte",
+    "cree": "Compte créé : un lien d'activation a été envoyé.",
+    "rattache": "Compte existant rattaché à l'établissement.",
+    "import": "Importer des comptes (CSV ou Excel)",
+    "importFormat": "Colonnes : identifiant, nom, prenoms (obligatoires), roles (codes séparés par |), matricule, date_naissance. Lancez d'abord une simulation.",
+    "fichier": "Fichier",
+    "simuler": "Simuler",
+    "importer": "Importer",
+    "simulerDabord": "Lancez d'abord une simulation",
+    "resultatSimulation": "Simulation",
+    "resultatImport": "Import effectué",
+    "bilan": "{{total}} ligne(s), {{crees}} création(s), {{rattaches}} rattachement(s), {{erreurs}} ligne(s) en erreur",
+    "ligne": "Ligne",
+    "problemes": "Problèmes",
+    "rechercher": "Rechercher",
+    "personne": "Personne",
+    "etat": "État",
+    "actions": "Actions",
+    "enregistrer": "Enregistrer",
+    "enregistre": "Enregistré.",
+    "suspendu": "Suspendu",
+    "actif": "Actif",
+    "motDePasseDefini": "Compte activé",
+    "enAttenteActivation": "En attente d'activation",
+    "deuxFacteursActive": "Double authentification active",
+    "deuxFacteursInactive": "Double authentification inactive",
+    "modifierRoles": "Rôles",
+    "suspendre": "Suspendre",
+    "reactiver": "Réactiver",
+    "renvoyerActivation": "Renvoyer l'activation",
+    "reinitialiser2fa": "Réinitialiser la 2FA",
+    "confirmer2fa": "Réinitialiser la double authentification de ce compte ? La personne devra la réactiver à sa prochaine connexion.",
+    "page": "Page {{page}} sur {{pages}} ({{total}} comptes)"
   }
 }

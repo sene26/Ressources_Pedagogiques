@@ -41,3 +41,11 @@ describe("requete", () => {
     await expect(requete("/parametres/")).rejects.toThrowError(new ErreurApi(403, { detail: "Établissement non autorisé." }).message);
   });
 });
+
+describe("messagesErreur", async () => {
+  const { messagesErreur } = await import("../src/services/api");
+  it("met en forme les erreurs de validation par champ", () => {
+    expect(messagesErreur(new ErreurApi(400, { roles: ["Rôle non attribuable : X"] }))).toBe("roles : Rôle non attribuable : X");
+    expect(messagesErreur(new ErreurApi(401, { detail: "Code incorrect." }))).toBe("Code incorrect.");
+  });
+});

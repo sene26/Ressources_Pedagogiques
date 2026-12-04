@@ -68,8 +68,11 @@ assert len(R)==60, len(R)
 STATUT = {
     "F-01": ("Partiel (S1) : établissements, référentiels pays/régions/types ; structures pédagogiques au S3",
              "CI verte sur MariaDB 11.8 (tests/test_etablissements.py)"),
-    "F-03": ("Partiel (S1) : connexion, jetons rotatifs, déconnexion ; réinitialisation e-mail/SMS et 2FA au S2",
-             "CI verte sur MariaDB 11.8 (tests/test_authentification.py)"),
+    "F-02": ("Implémenté (S2) : création individuelle, rattachement d'un compte existant, import CSV/Excel avec simulation",
+             "CI verte sur MariaDB 11.8 (tests/test_comptes.py, tests_purs/test_importation.py)"),
+    "F-03": ("Implémenté (S1-S2) sauf envoi par SMS : connexion, jetons, double authentification, réinitialisation "
+             "par e-mail ; SMS en attente d'une passerelle (AMB-13)",
+             "CI verte sur MariaDB 11.8 (test_authentification, test_deux_facteurs, test_reinitialisation)"),
 }
 from collections import Counter
 c=Counter(r[2] for r in R); print(c, file=sys.stderr)

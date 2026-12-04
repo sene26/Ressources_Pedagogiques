@@ -7,6 +7,8 @@ from django.utils import timezone
 
 from apps.core.models import ModeleUUID, TenantScopedModel
 
+from .identifiants import normaliser_identifiant
+
 
 class GestionnaireUtilisateurs(BaseUserManager):
     use_in_migrations = True
@@ -35,13 +37,6 @@ class GestionnaireUtilisateurs(BaseUserManager):
         return self._creer(identifiant, password, **champs)
 
 
-def normaliser_identifiant(valeur: str) -> str:
-    valeur = valeur.strip()
-    if "@" in valeur:
-        return valeur.lower()
-    return "".join(c for c in valeur if c.isdigit() or c == "+")
-
-
 class Utilisateur(ModeleUUID, AbstractBaseUser, PermissionsMixin):
     """Compte unique, rattachable à plusieurs établissements (RG-04)."""
 
@@ -53,6 +48,8 @@ class Utilisateur(ModeleUUID, AbstractBaseUser, PermissionsMixin):
     date_naissance = models.DateField(null=True, blank=True)
     langue = models.CharField(max_length=10, default="fr")
     totp_actif = models.BooleanField(default=False)
+    totp_secret = models.TextField(blank=True, default="", help_text="Secret TOTP chiffré (Fernet)")
+    totp_dernier_pas = models.BigIntegerField(null=True, blank=True, help_text="Dernier pas TOTP accepté (anti-rejeu)")
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False, help_text="Accès à l'interface d'administration technique")
     is_platform_admin = models.BooleanField(
@@ -111,6 +108,18 @@ class Utilisateur(ModeleUUID, AbstractBaseUser, PermissionsMixin):
                 )
             )
         return etablissement_id in self._cache_membres
+
+    @property
+    def exige_2fa(self) -> bool:
+        """RG-40 : double authentification obligatoire pour AP, AE, valideurs et gestionnaires financiers."""
+        if self.is_platform_admin:
+            return True
+        aujourd_hui = timezone.localdate()
+        return (
+            AffectationRole.objects.filter(utilisateur=self, role__exige_2fa=True, date_debut__lte=aujourd_hui)
+            .filter(models.Q(date_fin__isnull=True) | models.Q(date_fin__gte=aujourd_hui))
+            .exists()
+        )
 
     def vider_cache_droits(self) -> None:
         for attr in ("_cache_roles", "_cache_membres"):
@@ -253,3 +262,33 @@ class JetonRafraichissement(models.Model):
 
     class Meta:
         db_table = "jeton_rafraichissement"
+
+
+class CodeSecours(models.Model):
+    """Codes de secours de la double authentification (usage unique, stockés hachés)."""
+
+    utilisateur = models.ForeignKey(Utilisateur, on_delete=models.CASCADE, related_name="codes_secours")
+    empreinte = models.CharField(max_length=64)
+    utilise_le = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "code_secours"
+        constraints = [models.UniqueConstraint(fields=["utilisateur", "empreinte"], name="uq_code_secours")]
+
+
+class JetonReinitialisation(models.Model):
+    """Lien de réinitialisation ou d'activation du mot de passe : usage unique, haché, court."""
+
+    class Motif(models.TextChoices):
+        OUBLI = "OUBLI", "Mot de passe oublié"
+        ACTIVATION = "ACTIVATION", "Activation du compte"
+
+    utilisateur = models.ForeignKey(Utilisateur, on_delete=models.CASCADE, related_name="jetons_reinitialisation")
+    empreinte = models.CharField(max_length=64, unique=True)
+    motif = models.CharField(max_length=10, choices=Motif.choices, default=Motif.OUBLI)
+    expire_le = models.DateTimeField()
+    utilise_le = models.DateTimeField(null=True, blank=True)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "jeton_reinitialisation"

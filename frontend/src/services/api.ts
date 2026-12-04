@@ -123,3 +123,69 @@ export interface ParametreApi {
   defaut: unknown;
   personnalise: boolean;
 }
+
+export interface SessionOuverte {
+  etape: "connecte";
+  acces: string;
+  utilisateur: UtilisateurApi;
+  codes_secours?: string[];
+}
+
+export interface EtapeSecondFacteur {
+  etape: "second_facteur" | "activation_second_facteur";
+  jeton_intermediaire: string;
+}
+
+export type ReponseConnexion = SessionOuverte | EtapeSecondFacteur;
+
+export interface CompteApi {
+  uuid: string;
+  identifiant: string;
+  nom: string;
+  prenoms: string;
+  email: string | null;
+  telephone: string | null;
+  statut: "ACTIVE" | "SUSPENDUE" | "CLOSE";
+  matricule: string;
+  roles: string[];
+  totp_actif: boolean;
+  compte_active: boolean;
+  derniere_connexion: string | null;
+}
+
+export interface RoleApi {
+  code: string;
+  libelle: string;
+  exige_2fa: boolean;
+}
+
+export interface RapportImport {
+  simulation: boolean;
+  total: number;
+  crees: number;
+  rattaches: number;
+  erreurs: { ligne: number; messages: string[] }[];
+}
+
+/** Envoi multipart (fichiers) : pas de Content-Type, le navigateur pose la frontière. */
+export async function envoyerFormulaire<T>(chemin: string, donnees: FormData, reessai = true): Promise<T> {
+  const entetes = construireEntetes(false);
+  const reponse = await fetch(`${URL_API}${chemin}`, { method: "POST", headers: entetes, body: donnees, credentials: "include" });
+  if (reponse.status === 401 && reessai && (await rafraichir())) return envoyerFormulaire<T>(chemin, donnees, false);
+  const texte = await reponse.text();
+  const corps: unknown = texte ? JSON.parse(texte) : null;
+  if (!reponse.ok) throw new ErreurApi(reponse.status, corps);
+  return corps as T;
+}
+
+/** Message lisible à partir d'une erreur de validation DRF ({champ: [messages]} ou {detail}). */
+export function messagesErreur(e: unknown): string {
+  if (!(e instanceof ErreurApi)) return String(e);
+  const corps = e.corps;
+  if (corps && typeof corps === "object") {
+    return Object.entries(corps as Record<string, unknown>)
+      .map(([cle, v]) => `${cle === "detail" ? "" : `${cle} : `}${Array.isArray(v) ? v.join(" ") : String(v)}`)
+      .join(" · ");
+  }
+  return e.message;
+}

@@ -26,6 +26,7 @@ jobs:
       DJANGO_SETTINGS_MODULE: config.settings.test
       DJANGO_SECRET_KEY: ci-secret-fictif-non-utilise-en-production
       JWT_SIGNING_KEY: ci-jwt-fictif-non-utilise-en-production
+      CLE_CHIFFREMENT_SECRETS: ci-cle-secrets-fictive
       MARIADB_HOST: 127.0.0.1
       MARIADB_PORT: "3306"
       MARIADB_DATABASE: plateforme_pedagogique

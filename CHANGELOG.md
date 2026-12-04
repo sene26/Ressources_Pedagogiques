@@ -2,6 +2,18 @@
 
 Format inspiré de « Keep a Changelog ». Les versions suivent les phases du projet jusqu'à la première version applicative.
 
+## [0.3.0-sprint2] — 2026-12-04
+
+### Ajouté
+- Double authentification TOTP obligatoire pour administrateurs, valideurs et gestionnaires financiers (RG-40) : activation par QR code, codes de secours, anti-rejeu, secret chiffré, réinitialisation par l'administrateur.
+- Mot de passe oublié et activation des nouveaux comptes par lien e-mail à usage unique ; sessions fermées après changement.
+- Gestion des comptes de l'établissement : création ou rattachement d'un compte existant, rôles, suspension.
+- Import de comptes CSV / Excel avec simulation et rapport ligne par ligne.
+- Front-end : connexion en deux étapes, mot de passe oublié, page Comptes.
+
+### Vérifié en CI
+- 46 tests purs, 60 tests d'intégration sur MariaDB 11.8 (couverture 90 %), restauration conforme, build front-end.
+
 ## [0.2.0-sprint1] — 2026-12-04
 
 ### Ajouté

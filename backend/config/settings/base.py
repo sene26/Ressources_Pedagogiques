@@ -143,7 +143,9 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "connexion": "10/min"},
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "60/min", "user": "600/min", "connexion": "10/min", "second_facteur": "10/min", "oubli": "5/min",
+    },
     "EXCEPTION_HANDLER": "apps.core.exceptions.gestionnaire_exceptions",
 }
 
@@ -196,6 +198,18 @@ X_FRAME_OPTIONS = "DENY"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Strict"
 CSRF_COOKIE_SAMESITE = "Strict"
+
+# Clé de chiffrement des petits secrets stockés en base (secrets TOTP).
+CLE_CHIFFREMENT_SECRETS = env("CLE_CHIFFREMENT_SECRETS", obligatoire=True)
+NOM_PLATEFORME = env("NOM_PLATEFORME", "Plateforme pedagogique")
+# Adresse du front-end, utilisée dans les liens envoyés par e-mail.
+FRONTEND_URL = env("FRONTEND_URL", "http://localhost:5173")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "ne-pas-repondre@plateforme.invalid")
+# Passerelle SMS (AMB-13) : vide = non configurée, aucun SMS n'est envoyé.
+SMS_PASSERELLE = env("SMS_PASSERELLE", "")
+# Import de comptes (F-02)
+IMPORT_COMPTES_MAX_LIGNES = 5000
+IMPORT_COMPTES_MAX_OCTETS = 5 * 1024 * 1024
 
 # Clé maîtresse de chiffrement applicatif (fichiers confidentiels, sprint 8).
 CLE_MAITRESSE_CHIFFREMENT = env("CLE_MAITRESSE_CHIFFREMENT", "")
